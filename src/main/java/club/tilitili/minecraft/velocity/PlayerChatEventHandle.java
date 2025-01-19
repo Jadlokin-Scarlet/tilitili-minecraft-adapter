@@ -12,11 +12,4 @@ public class PlayerChatEventHandle {
 		this.logger = plugin.getLogger();
 	}
 
-	@Subscribe
-	public void onPlayerChatEvent(PlayerChatEvent event) {
-		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
-		String playerName = event.getPlayer().getUsername();
-		String message = event.getMessage();
-		logger.info("[" + currentServerName + "]<" + playerName + "> " + message);
-	}
 }
