@@ -10,9 +10,9 @@ public class Controller {
 
 	public Controller(TilitiliMinecraftAdapter minecraftAdapter) {
 		Spark.post("/v1/chat/", (request, response) -> {
-			String serverName = request.queryParams("serverName");
+			String playerName = request.queryParams("playerName");
 			String command = request.body();
-			return minecraftAdapter.exec(serverName, command);
+			return minecraftAdapter.exec(playerName, command);
 		});
 	}
 }
