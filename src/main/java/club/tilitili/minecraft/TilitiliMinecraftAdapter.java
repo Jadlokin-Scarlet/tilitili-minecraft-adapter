@@ -11,6 +11,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.messages.ChannelIdentifier;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.slf4j.Logger;
 
 import java.nio.charset.StandardCharsets;
@@ -50,7 +51,8 @@ public class TilitiliMinecraftAdapter {
 	public Object exec(String serverName, String command) {
 		logger.info("[" + serverName + "] " + command);
 		RegisteredServer server = proxyServer.getServer(serverName).orElseThrow();
-		boolean success = server.sendPluginMessage(channelIdentifier, command.getBytes(StandardCharsets.UTF_8));
+		server.sendMessage(MiniMessage.miniMessage().deserialize(command));
+//		boolean success = server.sendPluginMessage(channelIdentifier, command.getBytes(StandardCharsets.UTF_8));
 		return null;
 	}
 }
