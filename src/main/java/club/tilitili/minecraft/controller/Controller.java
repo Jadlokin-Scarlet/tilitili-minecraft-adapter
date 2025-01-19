@@ -5,7 +5,7 @@ import spark.Spark;
 
 public class Controller {
 	static {
-		Spark.port(25565);
+		Spark.port(8080);
 	}
 
 	public Controller(TilitiliMinecraftAdapter minecraftAdapter) {
