@@ -48,9 +48,9 @@ public class TilitiliMinecraftAdapter {
 	}
 
 	private final ChannelIdentifier channelIdentifier = MinecraftChannelIdentifier.create("minecraft", "execute");
-	public Object exec(String serverName, String command) {
-		logger.info("[" + serverName + "] " + command);
-		RegisteredServer server = proxyServer.getServer(serverName).orElseThrow();
+	public Object exec(String playerName, String command) {
+		logger.info("[" + playerName + "] " + command);
+		RegisteredServer server = proxyServer.getPlayer(playerName).orElseThrow().getCurrentServer().orElseThrow().getServer();
 		server.sendMessage(MiniMessage.miniMessage().deserialize(command));
 //		boolean success = server.sendPluginMessage(channelIdentifier, command.getBytes(StandardCharsets.UTF_8));
 		return null;
