@@ -1,18 +1,40 @@
 package club.tilitili.minecraft.controller;
 
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
+import club.tilitili.minecraft.entity.BaseModel;
+import org.slf4j.Logger;
 import spark.Spark;
 
 public class Controller {
 	static {
 		Spark.port(8080);
 	}
+	private final Logger logger;
 
 	public Controller(TilitiliMinecraftAdapter minecraftAdapter) {
-		Spark.post("/v1/chat/", (request, response) -> {
-			String playerName = request.queryParams("playerName");
-			String command = request.body();
-			return minecraftAdapter.exec(playerName, command);
+		this.logger = minecraftAdapter.getLogger();
+		Spark.post("/v1/chat/broadcast", (request, response) -> {
+			try {
+				String playerName = request.queryParams("playerName");
+				String message = request.body();
+				minecraftAdapter.broadcast(playerName, message);
+			} catch (Exception e) {
+				logger.warn("Error while broadcasting message", e);
+				return BaseModel.fail();
+			}
+			return BaseModel.success();
+		});
+
+		Spark.post("/v1/chat/tell", (request, response) -> {
+			try {
+				String playerName = request.queryParams("playerName");
+				String message = request.body();
+				minecraftAdapter.tell(playerName, message);
+			} catch (Exception e) {
+				logger.warn("Error while tell message", e);
+				return BaseModel.fail();
+			}
+			return BaseModel.success();
 		});
 	}
 }

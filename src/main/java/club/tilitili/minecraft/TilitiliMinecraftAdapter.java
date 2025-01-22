@@ -1,20 +1,26 @@
 package club.tilitili.minecraft;
 
 import club.tilitili.minecraft.controller.Controller;
-import club.tilitili.minecraft.velocity.PlayerChatEventHandle;
+import club.tilitili.minecraft.entity.PlayerEvent;
+import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.plugin.Plugin;
+import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
-import com.velocitypowered.api.proxy.messages.ChannelIdentifier;
-import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.slf4j.Logger;
 
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.UUID;
 
 @Plugin(
 		id = "tilitili-minecraft-adapter",
@@ -22,17 +28,20 @@ import java.nio.charset.StandardCharsets;
 		version = "1.0-SNAPSHOT"
 )
 public class TilitiliMinecraftAdapter {
+	private static final int TIME_OUT = 4;
+	private static final String hookUrl = "https://api.bot.tilitili.club/pub/botReport/27";
 
 	@Inject
 	private Logger logger;
 	@Inject
-	public ProxyServer proxyServer;
-	private PlayerChatEventHandle playerChatEventHandle;
+	private ProxyServer proxyServer;
+
+	private HttpClient httpClient;
 
 	@Subscribe
 	public void onProxyInitialization(ProxyInitializeEvent event) {
-		this.playerChatEventHandle = new PlayerChatEventHandle(this);
 		new Controller(this);
+		httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 	}
 
 	public Logger getLogger() {
@@ -43,16 +52,38 @@ public class TilitiliMinecraftAdapter {
 	public void onPlayerChatEvent(PlayerChatEvent event) {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
+		UUID uuid = event.getPlayer().getUniqueId();
 		String message = event.getMessage();
-		logger.info("[" + currentServerName + "]<" + playerName + "> " + message);
+		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
+		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
+		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid));
+		this.sendPlayerEvent(playerEvent);
 	}
 
-	private final ChannelIdentifier channelIdentifier = MinecraftChannelIdentifier.create("minecraft", "execute");
-	public Object exec(String playerName, String command) {
-		logger.info("[" + playerName + "] " + command);
+	private void sendPlayerEvent(PlayerEvent playerEvent) {
+		String req = playerEvent.toString();
+		HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
+				.uri(URI.create(hookUrl))
+				.timeout(httpClient.connectTimeout().orElseThrow());
+		requestBuilder.POST(HttpRequest.BodyPublishers.ofString(req))
+				.header("Content-Type", "application/json");
+		HttpRequest httpPost = requestBuilder.build();
+		try  {
+			HttpResponse<String> httpResponse = httpClient.send(httpPost, HttpResponse.BodyHandlers.ofString());
+			logger.debug("[httpPost] got result url={} params={} resp={}", hookUrl, req, httpResponse);
+		} catch (IOException | InterruptedException e) {
+			logger.warn(String.format("[httpPost] got an Exception url=%s params=%s", hookUrl, req), e);
+		}
+	}
+
+	public void broadcast(String playerName, String message) {
+		logger.debug("[" + playerName + "] " + message);
 		RegisteredServer server = proxyServer.getPlayer(playerName).orElseThrow().getCurrentServer().orElseThrow().getServer();
-		server.sendMessage(MiniMessage.miniMessage().deserialize(command));
-//		boolean success = server.sendPluginMessage(channelIdentifier, command.getBytes(StandardCharsets.UTF_8));
-		return null;
+		server.sendMessage(MiniMessage.miniMessage().deserialize(message));
+	}
+	public void tell(String playerName, String message) {
+		logger.debug("[" + playerName + "] " + message);
+		Player player = proxyServer.getPlayer(playerName).orElseThrow();
+		player.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 }
