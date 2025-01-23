@@ -1,6 +1,7 @@
 package club.tilitili.minecraft.controller;
 
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
+import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.entity.BaseModel;
 import org.slf4j.Logger;
 import spark.Request;
@@ -9,7 +10,7 @@ import spark.Spark;
 
 public class Controller {
 	static {
-		Spark.port(8080);
+		Spark.port(Config.httpPort);
 	}
 	private final Logger logger;
 

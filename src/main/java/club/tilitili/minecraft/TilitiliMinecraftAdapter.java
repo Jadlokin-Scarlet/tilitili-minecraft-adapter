@@ -1,5 +1,6 @@
 package club.tilitili.minecraft;
 
+import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
@@ -30,7 +31,6 @@ import java.util.UUID;
 )
 public class TilitiliMinecraftAdapter {
 	private static final int TIME_OUT = 4;
-	private static final String hookUrl = "https://api.bot.tilitili.club/pub/botReport/27";
 
 	@Inject
 	private Logger logger;
@@ -57,23 +57,23 @@ public class TilitiliMinecraftAdapter {
 		String message = event.getMessage();
 		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
-		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid));
+		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
 		this.sendPlayerEvent(playerEvent);
 	}
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
 		String req = playerEvent.toString();
 		HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
-				.uri(URI.create(hookUrl))
+				.uri(URI.create(Config.hookUrl))
 				.timeout(httpClient.connectTimeout().orElseThrow());
 		requestBuilder.POST(HttpRequest.BodyPublishers.ofString(req))
 				.header("Content-Type", "application/json");
 		HttpRequest httpPost = requestBuilder.build();
 		try  {
 			HttpResponse<String> httpResponse = httpClient.send(httpPost, HttpResponse.BodyHandlers.ofString());
-			logger.debug("[httpPost] got result url={} params={} resp={}", hookUrl, req, httpResponse);
+			logger.debug("[sendPlayerEvent] got result url={} params={} resp={}", Config.hookUrl, req, httpResponse);
 		} catch (IOException | InterruptedException e) {
-			logger.warn(String.format("[httpPost] got an Exception url=%s params=%s", hookUrl, req), e);
+			logger.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", Config.hookUrl, req), e);
 		}
 	}
 
