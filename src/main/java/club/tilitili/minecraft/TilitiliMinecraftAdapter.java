@@ -3,6 +3,7 @@ package club.tilitili.minecraft;
 import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
+import club.tilitili.minecraft.entity.ServerDTO;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
@@ -85,5 +86,9 @@ public class TilitiliMinecraftAdapter {
 		logger.debug("[" + playerName + "] " + message);
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
 		player.sendMessage(MiniMessage.miniMessage().deserialize(message));
+	}
+
+	public ServerDTO getServer() {
+		return new ServerDTO().setName("velocity server");
 	}
 }

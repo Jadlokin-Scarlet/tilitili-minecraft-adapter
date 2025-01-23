@@ -3,6 +3,8 @@ package club.tilitili.minecraft.controller;
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
 import club.tilitili.minecraft.entity.BaseModel;
 import org.slf4j.Logger;
+import spark.Request;
+import spark.Response;
 import spark.Spark;
 
 public class Controller {
@@ -18,11 +20,11 @@ public class Controller {
 				String playerName = request.queryParams("playerName");
 				String message = request.body();
 				minecraftAdapter.broadcast(playerName, message);
+				return BaseModel.success();
 			} catch (Exception e) {
 				logger.warn("Error while broadcasting message", e);
 				return BaseModel.fail();
 			}
-			return BaseModel.success();
 		});
 
 		Spark.post("/v1/chat/tell", (request, response) -> {
@@ -30,11 +32,20 @@ public class Controller {
 				String playerName = request.queryParams("playerName");
 				String message = request.body();
 				minecraftAdapter.tell(playerName, message);
+				return BaseModel.success();
 			} catch (Exception e) {
 				logger.warn("Error while tell message", e);
 				return BaseModel.fail();
 			}
-			return BaseModel.success();
+		});
+
+		Spark.get("/v1/server", (Request request, Response response) -> {
+			try {
+				return BaseModel.success(minecraftAdapter.getServer());
+			} catch (Exception e) {
+				logger.warn("Error while get server", e);
+				return BaseModel.fail();
+			}
 		});
 	}
 }
