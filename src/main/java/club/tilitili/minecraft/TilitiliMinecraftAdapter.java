@@ -5,6 +5,7 @@ import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
+import club.tilitili.minecraft.util.Util;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
@@ -14,6 +15,7 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.slf4j.Logger;
@@ -24,6 +26,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 
 @Plugin(
@@ -104,7 +107,7 @@ public class TilitiliMinecraftAdapter {
 	public void broadcast(String playerName, String message) {
 		logger.debug("[" + playerName + "] " + message);
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
-		RegisteredServer server = player.getCurrentServer().orElseThrow().getServer();
+		RegisteredServer server = Util.timeoutGet(player.getCurrentServer(), 3).getServer();
 		server.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public void tell(String playerName, String message) {
