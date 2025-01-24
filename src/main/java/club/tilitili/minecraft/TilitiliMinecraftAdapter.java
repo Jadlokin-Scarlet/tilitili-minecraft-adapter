@@ -6,6 +6,7 @@ import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import club.tilitili.minecraft.util.Util;
+import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
@@ -58,6 +59,7 @@ public class TilitiliMinecraftAdapter {
 	public void onPlayerChatEvent(PlayerChatEvent event) {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
+		logger.info("player: %s".formatted(Util.GSONS.toJson(event.getPlayer())));
 		UUID uuid = event.getPlayer().getUniqueId();
 		String message = event.getMessage();
 		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
@@ -106,8 +108,16 @@ public class TilitiliMinecraftAdapter {
 
 	public void broadcast(String playerName, String message) {
 		logger.info("send message to %s : %s".formatted(playerName, message));
-		Player player = proxyServer.getPlayer(playerName).orElseThrow();
-		RegisteredServer server = Util.timeoutGet(player.getCurrentServer(), 5).getServer();
+		RegisteredServer server = Util.timeoutGet(() -> {
+			Optional<Player> player = proxyServer.getPlayer(playerName);
+			if (player.isPresent()) {
+				Optional<ServerConnection> currentServer = player.get().getCurrentServer();
+				if (currentServer.isPresent()) {
+					return currentServer.get().getServer();
+				}
+			}
+			return null;
+		}, 5);
 		logger.info("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
 		server.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
