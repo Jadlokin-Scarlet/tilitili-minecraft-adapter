@@ -59,7 +59,7 @@ public class TilitiliMinecraftAdapter {
 	public void onPlayerChatEvent(PlayerChatEvent event) {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
-		logger.info("player: %s".formatted(Util.GSONS.toJson(event.getPlayer())));
+		logger.info("player: %s".formatted(Util.GSONS_WITH_ERROR.toJson(event.getPlayer())));
 		UUID uuid = event.getPlayer().getUniqueId();
 		String message = event.getMessage();
 		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
