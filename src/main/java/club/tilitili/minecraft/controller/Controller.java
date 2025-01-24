@@ -19,7 +19,7 @@ public class Controller {
 		Spark.post("/v1/chat/broadcast", (request, response) -> {
 			try {
 				String playerName = request.queryParams("playerName");
-				String message = request.body();
+				String message = request.params("message");
 				minecraftAdapter.broadcast(playerName, message);
 				return BaseModel.success();
 			} catch (Exception e) {
@@ -31,7 +31,7 @@ public class Controller {
 		Spark.post("/v1/chat/tell", (request, response) -> {
 			try {
 				String playerName = request.queryParams("playerName");
-				String message = request.body();
+				String message = request.params("message");
 				minecraftAdapter.tell(playerName, message);
 				return BaseModel.success();
 			} catch (Exception e) {
