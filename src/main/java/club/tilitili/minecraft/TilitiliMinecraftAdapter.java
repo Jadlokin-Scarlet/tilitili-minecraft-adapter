@@ -7,6 +7,10 @@ import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import club.tilitili.minecraft.util.Util;
 import com.google.common.base.Supplier;
+import com.google.gson.ExclusionStrategy;
+import com.google.gson.FieldAttributes;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
@@ -44,6 +48,24 @@ public class TilitiliMinecraftAdapter {
 	private ProxyServer proxyServer;
 
 	private HttpClient httpClient;
+
+//	private final Gson playerGson = new GsonBuilder().addSerializationExclusionStrategy(new ExclusionStrategy() {
+//		@Override
+//		public boolean shouldSkipField(FieldAttributes field) {
+//			if (field.getDeclaringClass() == Player.class && field.getName().equals("other")) {
+//				return true;
+//			}
+//			if (field.getDeclaringClass() == MySubClass.class && field.getName().equals("otherVerboseInfo")) {
+//				return true;
+//			}
+//			return false;
+//		}
+//
+//		@Override
+//		public boolean shouldSkipClass(Class<?> clazz) {
+//			return false;
+//		}
+//	};)
 
 	@Subscribe
 	public void onProxyInitialization(ProxyInitializeEvent event) {

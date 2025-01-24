@@ -17,30 +17,31 @@ public class Util {
 				public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
 					try {
 						final TypeAdapter<T> delegate = gson.getDelegateAdapter(this, type);
-						return createCustomTypeAdapter(delegate);
+//						return createCustomTypeAdapter(delegate);
+						return delegate;
 					} catch (Exception e) {
 						return null;
 					}
 				}
 
-				private <T> TypeAdapter<T> createCustomTypeAdapter(TypeAdapter<T> delegate) {
-					return new TypeAdapter<T>() {
-						@Override
-						public void write(JsonWriter out, T value) throws IOException {
-							delegate.write(out, value);
-						}
-
-						@Override
-						public T read(JsonReader in) throws IOException {
-							try {
-								return delegate.read(in);
-							} catch (Exception e) {
-								in.skipValue();
-								return null;
-							}
-						}
-					};
-				}
+//				private <T> TypeAdapter<T> createCustomTypeAdapter(TypeAdapter<T> delegate) {
+//					return new TypeAdapter<T>() {
+//						@Override
+//						public void write(JsonWriter out, T value) throws IOException {
+//							delegate.write(out, value);
+//						}
+//
+//						@Override
+//						public T read(JsonReader in) throws IOException {
+//							try {
+//								return delegate.read(in);
+//							} catch (Exception e) {
+//								in.skipValue();
+//								return null;
+//							}
+//						}
+//					};
+//				}
 			})
 			.create();
 
