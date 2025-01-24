@@ -15,8 +15,12 @@ public class Util {
 	public static final Gson GSONS_WITH_ERROR = new GsonBuilder()
 			.registerTypeAdapterFactory(new TypeAdapterFactory() {
 				public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-					final TypeAdapter<T> delegate = gson.getDelegateAdapter(this, type);
-					return createCustomTypeAdapter(delegate);
+					try {
+						final TypeAdapter<T> delegate = gson.getDelegateAdapter(this, type);
+						return createCustomTypeAdapter(delegate);
+					} catch (Exception e) {
+						return null;
+					}
 				}
 
 				private <T> TypeAdapter<T> createCustomTypeAdapter(TypeAdapter<T> delegate) {
