@@ -1,2 +1,2 @@
 port: 8080
-hookUrl: http://exception.com
+hookUrl: "http://exception.com"
