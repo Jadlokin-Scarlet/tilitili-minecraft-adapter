@@ -3,6 +3,9 @@ package club.tilitili.minecraft.controller;
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
 import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.entity.BaseModel;
+import club.tilitili.minecraft.entity.TellRequestDTO;
+import club.tilitili.minecraft.util.Util;
+import com.google.gson.Gson;
 import org.slf4j.Logger;
 import spark.Request;
 import spark.Response;
@@ -19,7 +22,7 @@ public class Controller {
 		Spark.post("/v1/chat/broadcast", (request, response) -> {
 			try {
 				String playerName = request.queryParams("playerName");
-				String message = request.params("message");
+				String message = Util.GSONS.fromJson(request.body(), TellRequestDTO.class).getMessage();
 				minecraftAdapter.broadcast(playerName, message);
 				return BaseModel.success();
 			} catch (Exception e) {
@@ -31,7 +34,7 @@ public class Controller {
 		Spark.post("/v1/chat/tell", (request, response) -> {
 			try {
 				String playerName = request.queryParams("playerName");
-				String message = request.params("message");
+				String message = Util.GSONS.fromJson(request.body(), TellRequestDTO.class).getMessage();
 				minecraftAdapter.tell(playerName, message);
 				return BaseModel.success();
 			} catch (Exception e) {

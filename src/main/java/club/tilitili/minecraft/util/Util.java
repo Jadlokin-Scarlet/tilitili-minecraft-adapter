@@ -1,9 +1,12 @@
 package club.tilitili.minecraft.util;
 
+import com.google.gson.Gson;
+
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 public class Util {
+	public static final Gson GSONS = new Gson();
 	public static <T> T timeoutGet(Optional<T> optional, long timeout) {
 		for (int i = 0; i < timeout; i++) {
 			if (optional.isPresent()) {
