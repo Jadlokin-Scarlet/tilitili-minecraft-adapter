@@ -6,7 +6,7 @@ import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import com.google.inject.Inject;
-import com.velocitypowered.api.event.player.PlayerChatEvent;
+import com.velocitypowered.api.event.player.*;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.plugin.Plugin;
@@ -60,6 +60,48 @@ public class TilitiliMinecraftAdapter {
 		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
 		this.sendPlayerEvent(playerEvent);
 	}
+	@Subscribe
+	public void onPlayerChatEvent(PlayerChooseInitialServerEvent event) {
+		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
+		String playerName = event.getPlayer().getUsername();
+//		UUID uuid = event.getPlayer().getUniqueId();
+		logger.debug("[" + currentServerName + "]<" + playerName + "> join game");
+//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
+//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+//		this.sendPlayerEvent(playerEvent);
+	}
+	@Subscribe
+	public void ServerPostConnectEvent(ServerPostConnectEvent event) {
+		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
+		String playerName = event.getPlayer().getUsername();
+//		UUID uuid = event.getPlayer().getUniqueId();
+		logger.debug("[" + currentServerName + "]<" + playerName + "> join game 2");
+//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
+//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+//		this.sendPlayerEvent(playerEvent);
+	}
+	@Subscribe
+	public void KickedFromServerEvent(KickedFromServerEvent event) {
+		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
+		String playerName = event.getPlayer().getUsername();
+//		UUID uuid = event.getPlayer().getUniqueId();
+		logger.debug("[" + currentServerName + "]<" + playerName + "> leave game");
+//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
+//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+//		this.sendPlayerEvent(playerEvent);
+	}
+	@Subscribe
+	public void ServerPreConnectEvent(ServerPreConnectEvent event) {
+		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
+		String playerName = event.getPlayer().getUsername();
+//		UUID uuid = event.getPlayer().getUniqueId();
+		logger.debug("[" + currentServerName + "]<" + playerName + "> join game 3");
+//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
+//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+//		this.sendPlayerEvent(playerEvent);
+	}
+
+
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
 		String req = playerEvent.toString();
