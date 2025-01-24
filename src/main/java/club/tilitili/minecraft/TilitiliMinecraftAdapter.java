@@ -7,6 +7,7 @@ import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.*;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.Subscribe;
@@ -62,7 +63,7 @@ public class TilitiliMinecraftAdapter {
 		this.sendPlayerEvent(playerEvent);
 	}
 	@Subscribe
-	public void onPlayerJoin(ServerConnectedEvent event) {
+	public void onPlayerJoin(PostLoginEvent event) {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
 		UUID uuid = event.getPlayer().getUniqueId();
