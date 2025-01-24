@@ -6,6 +6,7 @@ import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import com.google.inject.Inject;
+import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.player.*;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.Subscribe;
@@ -61,44 +62,26 @@ public class TilitiliMinecraftAdapter {
 		this.sendPlayerEvent(playerEvent);
 	}
 	@Subscribe
-	public void onPlayerChatEvent(PlayerChooseInitialServerEvent event) {
+	public void onPlayerJoin(ServerConnectedEvent event) {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
-//		UUID uuid = event.getPlayer().getUniqueId();
+		UUID uuid = event.getPlayer().getUniqueId();
 		logger.debug("[" + currentServerName + "]<" + playerName + "> join game");
-//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
-//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
-//		this.sendPlayerEvent(playerEvent);
+		String joinMessage = String.format("%s joined the game", playerName);
+		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerJoin").setPlayerName(playerName).setJoinMessage(joinMessage).setServerName(currentServerName);
+		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+		this.sendPlayerEvent(playerEvent);
 	}
 	@Subscribe
-	public void ServerPostConnectEvent(ServerPostConnectEvent event) {
+	public void onPlayerQuit(DisconnectEvent event) {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
-//		UUID uuid = event.getPlayer().getUniqueId();
-		logger.debug("[" + currentServerName + "]<" + playerName + "> join game 2");
-//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
-//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
-//		this.sendPlayerEvent(playerEvent);
-	}
-	@Subscribe
-	public void KickedFromServerEvent(KickedFromServerEvent event) {
-		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
-		String playerName = event.getPlayer().getUsername();
-//		UUID uuid = event.getPlayer().getUniqueId();
+		UUID uuid = event.getPlayer().getUniqueId();
 		logger.debug("[" + currentServerName + "]<" + playerName + "> leave game");
-//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
-//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
-//		this.sendPlayerEvent(playerEvent);
-	}
-	@Subscribe
-	public void ServerPreConnectEvent(ServerPreConnectEvent event) {
-		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
-		String playerName = event.getPlayer().getUsername();
-//		UUID uuid = event.getPlayer().getUniqueId();
-		logger.debug("[" + currentServerName + "]<" + playerName + "> join game 3");
-//		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message).setServerName(currentServerName);
-//		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
-//		this.sendPlayerEvent(playerEvent);
+		String quitMessage = String.format("%s left the game", playerName);
+		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerQuit").setPlayerName(playerName).setQuitMessage(quitMessage).setServerName(currentServerName);
+		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+		this.sendPlayerEvent(playerEvent);
 	}
 
 

@@ -3,6 +3,8 @@ package club.tilitili.minecraft.entity;
 public class PlayerEvent extends BaseDTO {
 	private String playerName;
 	private String message;
+	private String joinMessage;
+	private String quitMessage;
 	private String eventType;
 	private PlayerEventPlayer player;
 	private String serverName;
@@ -49,6 +51,24 @@ public class PlayerEvent extends BaseDTO {
 
 	public PlayerEvent setServerName(String serverName) {
 		this.serverName = serverName;
+		return this;
+	}
+
+	public String getJoinMessage() {
+		return joinMessage;
+	}
+
+	public PlayerEvent setJoinMessage(String joinMessage) {
+		this.joinMessage = joinMessage;
+		return this;
+	}
+
+	public String getQuitMessage() {
+		return quitMessage;
+	}
+
+	public PlayerEvent setQuitMessage(String quitMessage) {
+		this.quitMessage = quitMessage;
 		return this;
 	}
 }
