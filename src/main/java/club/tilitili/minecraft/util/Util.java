@@ -14,22 +14,26 @@ public class Util {
 	public static final Gson GSONS = new Gson();
 	public static final Gson GSONS_WITH_ERROR = new GsonBuilder()
 			.registerTypeAdapterFactory(new TypeAdapterFactory() {
-				@Override
 				public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
+					final TypeAdapter<T> delegate = gson.getDelegateAdapter(this, type);
+					return createCustomTypeAdapter(delegate);
+				}
+
+				private <T> TypeAdapter<T> createCustomTypeAdapter(TypeAdapter<T> delegate) {
 					return new TypeAdapter<T>() {
 						@Override
 						public void write(JsonWriter out, T value) throws IOException {
-							try {
-								gson.getAdapter(type).write(out, value);
-							} catch (JsonSyntaxException e) {
-								// 当遇到无法序列化的字段时忽略，继续序列化其他字段
-								System.out.println("Error serializing: " + type + " -> " + e.getMessage());
-							}
+							delegate.write(out, value);
 						}
 
 						@Override
 						public T read(JsonReader in) throws IOException {
-							return gson.getAdapter(type).read(in);
+							try {
+								return delegate.read(in);
+							} catch (Exception e) {
+								in.skipValue();
+								return null;
+							}
 						}
 					};
 				}
