@@ -48,4 +48,8 @@ public class Config {
 	public String getHookUrl() {
 		return hookUrl;
 	}
+
+	public boolean hasHookUrl() {
+		return hookUrl != null && !"http://report.hookUrl.com".equals(hookUrl);
+	}
 }

@@ -95,7 +95,7 @@ public class TilitiliMinecraftAdapter {
 
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
-		if (config.getHookUrl() == null) {
+		if (config.hasHookUrl()) {
 			return;
 		}
 		String req = playerEvent.toString();

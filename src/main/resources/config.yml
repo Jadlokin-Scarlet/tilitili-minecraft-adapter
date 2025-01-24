@@ -1,2 +1,2 @@
 port: 8080
-hookUrl: "http://reportHookUrl.com"
+hookUrl: "http://report.hookUrl.com"

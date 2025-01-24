@@ -1,7 +1,6 @@
 package club.tilitili.minecraft.controller;
 
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
-import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.entity.BaseModel;
 import club.tilitili.minecraft.entity.TellRequestDTO;
 import club.tilitili.minecraft.util.Util;
