@@ -5,20 +5,17 @@ import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.entity.BaseModel;
 import club.tilitili.minecraft.entity.TellRequestDTO;
 import club.tilitili.minecraft.util.Util;
-import com.google.gson.Gson;
 import org.slf4j.Logger;
 import spark.Request;
 import spark.Response;
 import spark.Spark;
 
 public class Controller {
-	static {
-		Spark.port(Config.httpPort);
-	}
 	private final Logger logger;
 
 	public Controller(TilitiliMinecraftAdapter minecraftAdapter) {
 		this.logger = minecraftAdapter.getLogger();
+		Spark.port(minecraftAdapter.getConfig().getHttpPort());
 		Spark.post("/v1/chat/broadcast", (request, response) -> {
 			try {
 				String playerName = request.queryParams("playerName");

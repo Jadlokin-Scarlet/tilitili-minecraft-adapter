@@ -6,11 +6,6 @@ import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import club.tilitili.minecraft.util.Util;
-import com.google.common.base.Supplier;
-import com.google.gson.ExclusionStrategy;
-import com.google.gson.FieldAttributes;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
@@ -18,6 +13,7 @@ import com.velocitypowered.api.event.player.*;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.plugin.Plugin;
+import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.ServerConnection;
@@ -30,6 +26,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,48 +40,30 @@ import java.util.UUID;
 public class TilitiliMinecraftAdapter {
 	private static final int TIME_OUT = 4;
 
+	private final Logger logger;
+	private final ProxyServer proxyServer;
+	private final Path dataDirectory;
+	private final HttpClient httpClient;
+	private final Config config;
+
 	@Inject
-	private Logger logger;
-	@Inject
-	private ProxyServer proxyServer;
-
-	private HttpClient httpClient;
-
-//	private final Gson playerGson = new GsonBuilder().addSerializationExclusionStrategy(new ExclusionStrategy() {
-//		@Override
-//		public boolean shouldSkipField(FieldAttributes field) {
-//			if (field.getDeclaringClass() == Player.class && field.getName().equals("other")) {
-//				return true;
-//			}
-//			if (field.getDeclaringClass() == MySubClass.class && field.getName().equals("otherVerboseInfo")) {
-//				return true;
-//			}
-//			return false;
-//		}
-//
-//		@Override
-//		public boolean shouldSkipClass(Class<?> clazz) {
-//			return false;
-//		}
-//	};)
-
-	@Subscribe
-	public void onProxyInitialization(ProxyInitializeEvent event) {
+	public TilitiliMinecraftAdapter(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectory) {
+		this.proxyServer = proxyServer;
+		this.logger = logger;
+		this.dataDirectory = dataDirectory;
+		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
-		httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
+		this.config = new Config(dataDirectory);
 	}
 
-	public Logger getLogger() {
-		return logger;
-	}
 
 	@Subscribe
 	public void onPlayerChatEvent(PlayerChatEvent event) {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
-		logger.info("player: %s".formatted(Util.GSONS_WITH_ERROR.toJson(event.getPlayer().getPlayerSettings())));
-		logger.info("player: %s".formatted(Util.GSONS_WITH_ERROR.toJson(event.getPlayer().getGameProfile())));
-		logger.info("player: %s".formatted(Util.GSONS_WITH_ERROR.toJson(event.getPlayer().getGameProfileProperties())));
+		logger.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getPlayerSettings())));
+		logger.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfile())));
+		logger.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfileProperties())));
 		UUID uuid = event.getPlayer().getUniqueId();
 		String message = event.getMessage();
 		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
@@ -115,18 +95,21 @@ public class TilitiliMinecraftAdapter {
 
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
+		if (config.getHookUrl() == null) {
+			return;
+		}
 		String req = playerEvent.toString();
 		HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
-				.uri(URI.create(Config.hookUrl))
+				.uri(URI.create(config.getHookUrl()))
 				.timeout(httpClient.connectTimeout().orElseThrow());
 		requestBuilder.POST(HttpRequest.BodyPublishers.ofString(req))
 				.header("Content-Type", "application/json");
 		HttpRequest httpPost = requestBuilder.build();
 		try  {
 			HttpResponse<String> httpResponse = httpClient.send(httpPost, HttpResponse.BodyHandlers.ofString());
-			logger.debug("[sendPlayerEvent] got result url={} params={} resp={}", Config.hookUrl, req, httpResponse);
+			logger.debug("[sendPlayerEvent] got result url={} params={} resp={}", config.getHookUrl(), req, httpResponse);
 		} catch (IOException | InterruptedException e) {
-			logger.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", Config.hookUrl, req), e);
+			logger.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", config.getHookUrl(), req), e);
 		}
 	}
 
@@ -153,5 +136,13 @@ public class TilitiliMinecraftAdapter {
 
 	public ServerDTO getServer() {
 		return new ServerDTO().setName("velocity server");
+	}
+
+	public Logger getLogger() {
+		return logger;
+	}
+
+	public Config getConfig() {
+		return config;
 	}
 }

@@ -1,6 +1,51 @@
 package club.tilitili.minecraft.config;
 
+import org.spongepowered.configurate.CommentedConfigurationNode;
+import org.spongepowered.configurate.ConfigurateException;
+import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 public class Config {
-	public static final Integer httpPort = 8080;
-	public static final String hookUrl = "https://api.bot.tilitili.club/pub/botReport/27";
+	private final Integer httpPort;
+	private final String hookUrl;
+
+	public Config(Path dataDirectory) {
+		if (Files.notExists(dataDirectory)) {
+			try {
+				Files.createDirectory(dataDirectory);
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+		}
+		final Path config = dataDirectory.resolve("config.yml");
+		if (Files.notExists(config)) {
+			try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
+				Files.copy(stream, config);
+
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+		}
+		final YamlConfigurationLoader loader = YamlConfigurationLoader.builder().path(config).build();
+		final CommentedConfigurationNode node;
+		try {
+			node = loader.load();
+		} catch (ConfigurateException e) {
+			throw new RuntimeException(e);
+		}
+		this.httpPort = node.node("httpPort").getInt(8080);
+		this.hookUrl = node.node("hookUrl").getString();
+	}
+
+	public Integer getHttpPort() {
+		return httpPort;
+	}
+
+	public String getHookUrl() {
+		return hookUrl;
+	}
 }
