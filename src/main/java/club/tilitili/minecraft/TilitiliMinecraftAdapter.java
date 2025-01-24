@@ -103,7 +103,8 @@ public class TilitiliMinecraftAdapter {
 
 	public void broadcast(String playerName, String message) {
 		logger.debug("[" + playerName + "] " + message);
-		RegisteredServer server = proxyServer.getPlayer(playerName).orElseThrow().getCurrentServer().orElseThrow().getServer();
+		Player player = proxyServer.getPlayer(playerName).orElseThrow();
+		RegisteredServer server = player.getCurrentServer().orElseThrow().getServer();
 		server.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public void tell(String playerName, String message) {
