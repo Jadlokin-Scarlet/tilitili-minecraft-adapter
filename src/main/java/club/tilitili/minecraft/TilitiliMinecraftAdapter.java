@@ -51,9 +51,9 @@ public class TilitiliMinecraftAdapter {
 		this.proxyServer = proxyServer;
 		this.logger = logger;
 		this.dataDirectory = dataDirectory;
+		this.config = new Config(dataDirectory);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
-		this.config = new Config(dataDirectory);
 	}
 
 
