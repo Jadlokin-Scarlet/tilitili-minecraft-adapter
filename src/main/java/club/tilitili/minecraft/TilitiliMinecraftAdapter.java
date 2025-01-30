@@ -1,5 +1,6 @@
 package club.tilitili.minecraft;
 
+import club.tilitili.minecraft.component.LuckpermHandle;
 import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
@@ -7,11 +8,11 @@ import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import club.tilitili.minecraft.util.Util;
 import com.google.inject.Inject;
+import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
-import com.velocitypowered.api.event.player.*;
-import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
-import com.velocitypowered.api.event.Subscribe;
+import com.velocitypowered.api.event.player.PlayerChatEvent;
+import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.Player;
@@ -26,7 +27,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
@@ -35,25 +35,28 @@ import java.util.UUID;
 @Plugin(
 		id = "tilitili-minecraft-adapter",
 		name = "tilitili-minecraft-adapter",
-		version = "1.0-SNAPSHOT"
+		version = "1.0-SNAPSHOT",
+		dependencies = {
+				@Dependency(id = "luckperms", optional = true),
+		}
 )
 public class TilitiliMinecraftAdapter {
 	private static final int TIME_OUT = 4;
 
 	private final Logger logger;
 	private final ProxyServer proxyServer;
-	private final Path dataDirectory;
 	private final HttpClient httpClient;
 	private final Config config;
+	private final LuckpermHandle luckpermHandle;
 
 	@Inject
 	public TilitiliMinecraftAdapter(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectory) {
 		this.proxyServer = proxyServer;
 		this.logger = logger;
-		this.dataDirectory = dataDirectory;
 		this.config = new Config(dataDirectory);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
+		luckpermHandle = new LuckpermHandle(this);
 	}
 
 
@@ -132,6 +135,15 @@ public class TilitiliMinecraftAdapter {
 		logger.debug("[" + playerName + "] " + message);
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
 		player.sendMessage(MiniMessage.miniMessage().deserialize(message));
+	}
+	public boolean addWhitelist(String playerName) {
+		logger.debug("[" + playerName + "] add white list");
+		Player player = proxyServer.getPlayer(playerName).orElseThrow();
+		return luckpermHandle.addWhitelist(player.getUniqueId());
+	}
+
+	public void reload() {
+		config.loadConfig();
 	}
 
 	public ServerDTO getServer() {

@@ -47,5 +47,19 @@ public class Controller {
 				return BaseModel.fail();
 			}
 		});
+
+		Spark.post("/v1/server/whitelist", (Request request, Response response) -> {
+			try {
+				String playerName = request.queryParams("playerName");
+				if (minecraftAdapter.addWhitelist(playerName)) {
+					return BaseModel.success();
+				} else {
+					return BaseModel.fail();
+				}
+			} catch (Exception e) {
+				logger.warn("Error while get server", e);
+				return BaseModel.fail();
+			}
+		});
 	}
 }

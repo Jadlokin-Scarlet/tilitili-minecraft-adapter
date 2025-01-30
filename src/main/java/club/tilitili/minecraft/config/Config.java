@@ -10,10 +10,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class Config {
-	private final Integer httpPort;
-	private final String hookUrl;
+	private final Path dataDirectory;
+	private Integer httpPort;
+	private String hookUrl;
+	private String whitelistGroup;
 
 	public Config(Path dataDirectory) {
+		this.dataDirectory = dataDirectory;
+		this.loadConfig();
+	}
+
+	public void loadConfig() {
 		if (Files.notExists(dataDirectory)) {
 			try {
 				Files.createDirectory(dataDirectory);
@@ -39,6 +46,7 @@ public class Config {
 		}
 		this.httpPort = node.node("httpPort").getInt(8080);
 		this.hookUrl = node.node("hookUrl").getString();
+		this.whitelistGroup = node.node("whitelistGroup").getString();
 	}
 
 	public Integer getHttpPort() {
@@ -51,5 +59,9 @@ public class Config {
 
 	public boolean hasHookUrl() {
 		return hookUrl != null && !"http://report.hookUrl.com".equals(hookUrl);
+	}
+
+	public String getWhitelistGroup() {
+		return whitelistGroup;
 	}
 }
