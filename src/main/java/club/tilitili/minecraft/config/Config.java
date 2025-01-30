@@ -42,7 +42,7 @@ public class Config {
 		final Path exampleConfig = dataDirectory.resolve("config.yml.example");
 		try {
 			Files.deleteIfExists(exampleConfig);
-			try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml.example")) {
+			try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
 				Files.copy(stream, exampleConfig);
 			}
 		} catch (IOException e) {
