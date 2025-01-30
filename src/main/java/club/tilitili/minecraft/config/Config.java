@@ -38,24 +38,18 @@ public class Config {
 				throw new RuntimeException(e);
 			}
 		}
-		// 刷新example
-		final Path exampleConfig = dataDirectory.resolve("config.yml.example");
-		try {
+		final Path config = dataDirectory.resolve("config.yml");
+		try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
+			// 刷新example
+			final Path exampleConfig = dataDirectory.resolve("config.yml.example");
 			Files.deleteIfExists(exampleConfig);
-			try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
-				Files.copy(stream, exampleConfig);
+			Files.copy(stream, exampleConfig);
+			// 如果第一次运行config.yml不存在则生成
+			if (Files.notExists(config)) {
+				Files.copy(stream, config);
 			}
 		} catch (IOException e) {
 			throw new RuntimeException(e);
-		}
-		// 如果第一次运行config.yml不存在则生成
-		final Path config = dataDirectory.resolve("config.yml");
-		if (Files.notExists(config)) {
-			try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
-				Files.copy(stream, config);
-			} catch (IOException e) {
-				throw new RuntimeException(e);
-			}
 		}
 		// 加载config.yml
 		final YamlConfigurationLoader loader = YamlConfigurationLoader.builder().path(config).build();
