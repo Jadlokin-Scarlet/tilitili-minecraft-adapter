@@ -35,7 +35,7 @@ import java.util.UUID;
 @Plugin(
 		id = "tilitili-minecraft-adapter",
 		name = "tilitili-minecraft-adapter",
-		version = "1.0-SNAPSHOT",
+		version = "1.0",
 		dependencies = {
 				@Dependency(id = "luckperms", optional = true),
 		}
