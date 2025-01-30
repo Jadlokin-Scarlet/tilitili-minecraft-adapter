@@ -1,2 +1,3 @@
 port: 8080
 hookUrl: "http://report.hookUrl.com"
+whitelistGroup: "wanjia"
