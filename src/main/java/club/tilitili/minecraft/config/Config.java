@@ -46,7 +46,9 @@ public class Config {
 			Files.copy(stream, exampleConfig);
 			// 如果第一次运行config.yml不存在则生成
 			if (Files.notExists(config)) {
-				Files.copy(stream, config);
+				try (InputStream streamMore = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
+					Files.copy(streamMore, config);
+				}
 			}
 		} catch (IOException e) {
 			throw new RuntimeException(e);
