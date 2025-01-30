@@ -144,6 +144,7 @@ public class TilitiliMinecraftAdapter {
 
 	public void reload() {
 		config.loadConfig();
+		luckpermHandle.loadLuckperm();
 	}
 
 	public ServerDTO getServer() {

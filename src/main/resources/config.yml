@@ -1,3 +1,7 @@
-port: 8080
-hookUrl: "http://report.hookUrl.com"
-whitelistGroup: "wanjia"
+http:
+    port: 8080
+re-http:
+    url: "https://report.hookUrl.com"
+luckperms:
+  enable: true
+  whitelistGroup: "wanjia"

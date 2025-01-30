@@ -10,15 +10,23 @@ import org.slf4j.Logger;
 import java.util.UUID;
 
 public class LuckpermHandle {
-	private final LuckPerms luckPerms;
+	private final TilitiliMinecraftAdapter plugin;
 	private final String whitelistGroup;
 	private final Logger logger;
 
+	private LuckPerms luckPerms;
+
 	public LuckpermHandle(TilitiliMinecraftAdapter plugin) {
 		this.logger = plugin.getLogger();
-		this.luckPerms = LuckPermsProvider.get();
 		this.whitelistGroup = plugin.getConfig().getWhitelistGroup();
+		this.plugin = plugin;
+		this.loadLuckperm();
+	}
 
+	public void loadLuckperm() {
+		if (plugin.getConfig().isLuckpermEnable()) {
+			this.luckPerms = LuckPermsProvider.get();
+		}
 	}
 
 	public boolean addWhitelist(UUID uuid) {
