@@ -136,19 +136,23 @@ public class TilitiliMinecraftAdapter {
 	}
 
 	public void broadcast(String playerName, String message) {
-		logger.debug("send message to %s : %s".formatted(playerName, message));
-		RegisteredServer server = Util.timeoutGet(() -> {
-			Optional<Player> player = proxyServer.getPlayer(playerName);
-			if (player.isPresent()) {
-				Optional<ServerConnection> currentServer = player.get().getCurrentServer();
-				if (currentServer.isPresent()) {
-					return currentServer.get().getServer();
+		if (playerName == null) {
+			proxyServer.sendMessage(MiniMessage.miniMessage().deserialize(message));
+		} else {
+			logger.debug("send message to %s : %s".formatted(playerName, message));
+			RegisteredServer server = Util.timeoutGet(() -> {
+				Optional<Player> player = proxyServer.getPlayer(playerName);
+				if (player.isPresent()) {
+					Optional<ServerConnection> currentServer = player.get().getCurrentServer();
+					if (currentServer.isPresent()) {
+						return currentServer.get().getServer();
+					}
 				}
-			}
-			return null;
-		}, 5);
-		logger.debug("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
-		server.sendMessage(MiniMessage.miniMessage().deserialize(message));
+				return null;
+			}, 5);
+			logger.debug("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
+			server.sendMessage(MiniMessage.miniMessage().deserialize(message));
+		}
 	}
 	public void tell(String playerName, String message) {
 		logger.debug("[" + playerName + "] " + message);
