@@ -1,7 +1,6 @@
 package club.tilitili.minecraft.config;
 
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
-import club.tilitili.minecraft.util.ConfigLogger;
 import org.slf4j.event.Level;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
@@ -13,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class Config {
-	private final ConfigLogger logger;
+	private final TilitiliMinecraftAdapter plugin;
 	private final Path dataDirectory;
 	private Integer httpPort;
 	private String hookUrl;
@@ -22,7 +21,7 @@ public class Config {
 	private Level logLevel;
 
 	public Config(TilitiliMinecraftAdapter plugin, Path dataDirectory) {
-		this.logger = plugin.getLogger();
+		this.plugin = plugin;
 		this.dataDirectory = dataDirectory;
 		this.loadConfig();
 	}
@@ -90,7 +89,7 @@ public class Config {
 	}
 
 	public boolean hasHookUrl() {
-		logger.debug("check hook url {}", hookUrl);
+		plugin.getLogger().debug("check hook url {}", hookUrl);
 		return hookUrl != null && !"https://report.hookUrl.com".equals(hookUrl);
 	}
 
