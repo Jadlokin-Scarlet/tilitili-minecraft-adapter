@@ -27,14 +27,14 @@ public class Config {
 
 	public void loadConfig() {
 		CommentedConfigurationNode node = this.getNode();
-		this.httpPort = node.node("http.port").getInt(8080);
-		logger.info("tilitili-minecraft-adapter load config http port: " + this.httpPort);
-		this.hookUrl = node.node("re-http.url").getString();
-		logger.info("tilitili-minecraft-adapter load config hook url: " + this.hookUrl);
-		this.luckpermEnable = node.node("luckperms.enable").getBoolean(false);
-		logger.info("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
-		this.whitelistGroup = node.node("luckperms.whitelistGroup").getString();
-		logger.info("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
+		this.httpPort = node.node("http").node("port").getInt(8080);
+		logger.debug("tilitili-minecraft-adapter load config http port: " + this.httpPort);
+		this.hookUrl = node.node("re-http").node("url").getString();
+		logger.debug("tilitili-minecraft-adapter load config hook url: " + this.hookUrl);
+		this.luckpermEnable = node.node("luckperms").node("enable").getBoolean(false);
+		logger.debug("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
+		this.whitelistGroup = node.node("luckperms").node("whitelistGroup").getString();
+		logger.debug("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
 	}
 
 	private CommentedConfigurationNode getNode() {
@@ -47,7 +47,6 @@ public class Config {
 			}
 		}
 		final Path config = dataDirectory.resolve("config.yml");
-		logger.info("config path {}", config);
 		try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
 			// 刷新example
 			final Path exampleConfig = dataDirectory.resolve("config.yml.example");
