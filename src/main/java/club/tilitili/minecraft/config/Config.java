@@ -30,15 +30,16 @@ public class Config {
 
 	public void loadConfig() {
 		CommentedConfigurationNode node = this.getNode();
-		this.httpPort = node.node("http").node("port").getInt(8080);
-		plugin.info("tilitili-minecraft-adapter load config http port: " + this.httpPort);
-		this.hookUrl = node.node("re-http").node("url").getString();
-		plugin.info("tilitili-minecraft-adapter load config hook url: " + this.hookUrl);
-		this.luckpermEnable = node.node("luckperms").node("enable").getBoolean(false);
-		plugin.info("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
-		this.whitelistGroup = node.node("luckperms").node("whitelistGroup").getString();
-		plugin.info("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
 		this.logLevel = node.node("log").node("level").getString(LOG_LEVEL_INFO);
+
+		this.httpPort = node.node("http").node("port").getInt(8080);
+//		plugin.info("tilitili-minecraft-adapter load config http port: " + this.httpPort);
+		this.hookUrl = node.node("re-http").node("url").getString();
+//		plugin.info("tilitili-minecraft-adapter load config hook url: " + this.hookUrl);
+		this.luckpermEnable = node.node("luckperms").node("enable").getBoolean(false);
+//		plugin.info("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
+		this.whitelistGroup = node.node("luckperms").node("whitelistGroup").getString();
+//		plugin.info("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
 	}
 
 	private CommentedConfigurationNode getNode() {
