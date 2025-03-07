@@ -2,12 +2,12 @@ package club.tilitili.minecraft.component;
 
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
 import club.tilitili.minecraft.util.ConfigLogger;
+import com.velocitypowered.api.proxy.Player;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
+import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.types.InheritanceNode;
-
-import java.util.UUID;
 
 public class LuckpermHandle {
 	private final TilitiliMinecraftAdapter plugin;
@@ -29,15 +29,25 @@ public class LuckpermHandle {
 		}
 	}
 
-	public boolean addWhitelist(UUID uuid) {
+	public boolean addWhitelist(Player player) {
 		if (this.whitelistGroup == null) {
 			logger.warn("whitelistGroup 白名单分组名未配置，加白失败");
 			return false;
 		}
-		User user = luckPerms.getUserManager().loadUser(uuid).join();
+		User user = luckPerms.getPlayerAdapter(Player.class).getUser(player);
+//		if (user == null) {
+//			logger.warn("未查找到玩家，请检查输入或玩家可能不在线");
+//			return false;
+//		}
+		Group whiteGroup = luckPerms.getGroupManager().getGroup(this.whitelistGroup);
+		if (whiteGroup == null) {
+			logger.warn("未查找到组{}，请检查配置", this.whitelistGroup);
+			return false;
+		}
 		InheritanceNode parentNode = InheritanceNode.builder(this.whitelistGroup).build();
-//		user.data().clear(node -> node instanceof InheritanceNode);
+		user.data().clear(node -> node instanceof InheritanceNode);
 		user.data().add(parentNode);
+//		user.data().add(Node.builder(this.whitelistGroup).build());
 		luckPerms.getUserManager().saveUser(user);
 		return true;
 	}

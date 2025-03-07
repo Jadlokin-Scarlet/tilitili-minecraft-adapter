@@ -160,7 +160,7 @@ public class TilitiliMinecraftAdapter {
 	public boolean addWhitelist(String playerName) {
 		logger.debug("[" + playerName + "] add white list");
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
-		return luckpermHandle.addWhitelist(player.getUniqueId());
+		return luckpermHandle.addWhitelist(player);
 	}
 
 	public void reload() {
