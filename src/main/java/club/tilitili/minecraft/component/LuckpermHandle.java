@@ -45,6 +45,7 @@ public class LuckpermHandle {
 			return false;
 		}
 		InheritanceNode parentNode = InheritanceNode.builder(this.whitelistGroup).build();
+		logger.debug("node list {}", user.getNodes());
 		user.data().clear(node -> node instanceof InheritanceNode);
 		user.data().add(parentNode);
 //		user.data().add(Node.builder(this.whitelistGroup).build());
