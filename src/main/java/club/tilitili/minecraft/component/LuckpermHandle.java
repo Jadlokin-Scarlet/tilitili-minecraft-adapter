@@ -5,7 +5,6 @@ import club.tilitili.minecraft.util.ConfigLogger;
 import com.velocitypowered.api.proxy.Player;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
-import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.types.InheritanceNode;
 
@@ -35,26 +34,8 @@ public class LuckpermHandle {
 			return false;
 		}
 		User user = luckPerms.getPlayerAdapter(Player.class).getUser(player);
-//		if (user == null) {
-//			logger.warn("未查找到玩家，请检查输入或玩家可能不在线");
-//			return false;
-//		}
-		logger.debug("node list {}", user.getPrimaryGroup());
-		logger.debug("node list {}", user.data());
-		logger.debug("node list {}", user.getNodes());
-		luckPerms.getGroupManager().loadAllGroups();
-		luckPerms.getGroupManager().getLoadedGroups().forEach(group -> {
-			logger.debug("group list {}", group.getName());
-		});
-		Group whiteGroup = luckPerms.getGroupManager().getGroup(this.whitelistGroup);
-		if (whiteGroup == null) {
-			logger.warn("未查找到组{}，请检查配置", this.whitelistGroup);
-			return false;
-		}
 		InheritanceNode parentNode = InheritanceNode.builder(this.whitelistGroup).build();
-		user.data().clear(node -> node instanceof InheritanceNode);
 		user.data().add(parentNode);
-//		user.data().add(Node.builder(this.whitelistGroup).build());
 		luckPerms.getUserManager().saveUser(user);
 		return true;
 	}
