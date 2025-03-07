@@ -31,4 +31,8 @@ public class CmdHandler implements SimpleCommand {
 		return List.of("reload");
 	}
 
+	@Override
+	public boolean hasPermission(Invocation invocation) {
+		return SimpleCommand.super.hasPermission(invocation);
+	}
 }
