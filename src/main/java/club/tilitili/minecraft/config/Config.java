@@ -100,4 +100,17 @@ public class Config {
 	public Level getLogLevel() {
 		return logLevel;
 	}
+
+
+	@Override
+	public String toString() {
+		return "Config{" +
+				"hookUrl='" + hookUrl + '\'' +
+				", whitelistGroup='" + whitelistGroup + '\'' +
+				", luckpermEnable=" + luckpermEnable +
+				", logLevel=" + logLevel +
+				", httpPort=" + httpPort +
+				", dataDirectory=" + dataDirectory +
+				'}';
+	}
 }

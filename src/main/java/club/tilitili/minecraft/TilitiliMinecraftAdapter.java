@@ -163,8 +163,9 @@ public class TilitiliMinecraftAdapter {
 	}
 
 	public void reload() {
-		config.loadConfig();
-		luckpermHandle.loadLuckperm();
+		this.config.loadConfig();
+		this.logger.info("reload config {}", this.config.toString());
+		this.luckpermHandle.loadLuckperm();
 	}
 
 	public ServerDTO getServer() {
@@ -172,10 +173,10 @@ public class TilitiliMinecraftAdapter {
 	}
 
 	public Config getConfig() {
-		return config;
+		return this.config;
 	}
 
 	public ConfigLogger getLogger() {
-		return logger;
+		return this.logger;
 	}
 }
