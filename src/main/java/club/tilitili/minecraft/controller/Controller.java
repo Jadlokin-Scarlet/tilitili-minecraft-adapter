@@ -63,7 +63,7 @@ public class Controller {
 
 		Spark.post("/v1/players", (Request request, Response response) -> {
 			try {
-				return BaseModel.success(plugin.getPlayers());
+				return plugin.getPlayers();
 			} catch (Exception e) {
 				logger.warn("Error while get players", e);
 				return BaseModel.fail();
@@ -72,7 +72,7 @@ public class Controller {
 
 		Spark.post("/v1/players/all", (Request request, Response response) -> {
 			try {
-				return BaseModel.success(plugin.getPlayers());
+				return plugin.getPlayers();
 			} catch (Exception e) {
 				logger.warn("Error while get all players", e);
 				return BaseModel.fail();
