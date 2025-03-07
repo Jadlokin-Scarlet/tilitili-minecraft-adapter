@@ -1,11 +1,19 @@
 package club.tilitili.minecraft.entity;
 
+import com.velocitypowered.api.proxy.Player;
+
 import java.util.UUID;
 
 public class PlayerEventPlayer extends BaseDTO {
 	private UUID uuid;
 	private String displayName;
 	private Boolean banned;
+
+	public PlayerEventPlayer(Player player) {
+		this.displayName = player.getUsername();
+		this.uuid = player.getUniqueId();
+		this.banned = false;
+	}
 
 	public UUID getUuid() {
 		return uuid;

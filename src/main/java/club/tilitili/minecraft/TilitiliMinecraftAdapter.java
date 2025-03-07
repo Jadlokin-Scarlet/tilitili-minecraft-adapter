@@ -34,8 +34,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Plugin(
 		id = "tilitili-minecraft-adapter",
@@ -85,31 +86,28 @@ public class TilitiliMinecraftAdapter {
 //		this.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfile())));
 		// {"id":"4053f6a4-b240-371b-b6a9-94d4fd2072ac","undashedId":"4053f6a4b240371bb6a994d4fd2072ac","name":"baize","properties":[{"name":"textures","value":"ewogICJ0aW1lc3RhbXAiIDogMTc0MTMyNzI2MDI0OSwKICAicHJvZmlsZUlkIiA6ICIwNDVjODM0YWYzMmY0Y2JjODVlN2MyMzIyNWFkZGY1OCIsCiAgInByb2ZpbGVOYW1lIiA6ICJiYWl6ZSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS81NzhkNGRlMTdkNmM2NTc3NTM1ZmNmZjc5M2Y5N2RhMTNhN2VkZDg0ZjZhMGU5MWFmY2JmN2MwYjRmZDk1MGZhIgogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8yMzQwYzBlMDNkZDI0YTExYjE1YThiMzNjMmE3ZTllMzJhYmIyMDUxYjI0ODFkMGJhN2RlZmQ2MzVjYTdhOTMzIgogICAgfQogIH0KfQ\u003d\u003d","signature":"YY5yt0tkRz7URZB4fVGAiq8wvKzGCgupOTETDvS817yEsAstOWp6DJIBmNjbp/HVC6tniZ4ZNgCI8a98TXN8ww5wbT+D8N1kKX6CCvoh4g0TSkOdWpCOQzHk0uP7Dq+XaVtnuVcelGPJqE5eGcwJsQVmGbSayKzSHDRwpWw9bI6xphwzyK4IjEahwzZ1jfnJBz84HA4UsX+5dMxQIAXb1HloAklg5/UNT7JZibv2qiy8H4l3K8E35VdOz3bcrcDdlGGe78utcoswBmbucktnhFfna7fzYj+XJivSdZwxB1fP6UKXWCyKVqKpLNwBAqRUYUg8navt/LVNQB6ljgz/zqgcSEpu1axacdFoiwWY2I+fMKrFr8YwDj+CfkNtc88qW/0u4zCgxuIUsM0qkjuA6ElsVa/pErwbViPdI4TR5eyYxAbnxc4bniXBI//XzOrQ2w0VuEIMhpO7pQ3Hp3WfbuyEaig0TW1fWdOLuKxWzU+zgkNdCcsQi8RAXObPrWMJ93R4XHc2bsKYRf+zDYjdbuBGlvX4HFzDTS7wYzENdysdIws7nWlKJdIU5k0IDCssFVm8/Asw4e211LKczGOWdoU2Z+1dLxb65B/l4WW4s5oBmBbk1vu5A/ujMpi7CunCx7SSJKHaD1gdm/pxevx+wb3Wt9gpxFyMCc7X1MkHOsc\u003d"}]}
 //		this.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfileProperties())));
-		UUID uuid = event.getPlayer().getUniqueId();
 		String message = event.getMessage();
 		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message);
-		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+		playerEvent.setPlayer(new PlayerEventPlayer(event.getPlayer()));
 		this.sendPlayerEvent(playerEvent);
 	}
 	@Subscribe
 	public void onPlayerJoin(PostLoginEvent event) {
 		String playerName = event.getPlayer().getUsername();
-		UUID uuid = event.getPlayer().getUniqueId();
 //		this.info(playerName + "> join game");
 		String joinMessage = String.format("%s joined the game", playerName);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerJoin").setPlayerName(playerName).setJoinMessage(joinMessage);
-		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+		playerEvent.setPlayer(new PlayerEventPlayer(event.getPlayer()));
 		this.sendPlayerEvent(playerEvent);
 	}
 	@Subscribe
 	public void onPlayerQuit(DisconnectEvent event) {
 		String playerName = event.getPlayer().getUsername();
-		UUID uuid = event.getPlayer().getUniqueId();
 //		this.info(playerName + "> leave game");
 		String quitMessage = String.format("%s left the game", playerName);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerQuit").setPlayerName(playerName).setQuitMessage(quitMessage);
-		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
+		playerEvent.setPlayer(new PlayerEventPlayer(event.getPlayer()));
 		this.sendPlayerEvent(playerEvent);
 	}
 
@@ -181,5 +179,9 @@ public class TilitiliMinecraftAdapter {
 
 	public ConfigLogger getLogger() {
 		return this.logger;
+	}
+
+	public List<PlayerEventPlayer> getPlayers() {
+		return this.proxyServer.getAllPlayers().stream().map(PlayerEventPlayer::new).collect(Collectors.toList());
 	}
 }
