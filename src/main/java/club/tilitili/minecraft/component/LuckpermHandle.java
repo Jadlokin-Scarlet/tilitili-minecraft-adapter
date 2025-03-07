@@ -40,7 +40,10 @@ public class LuckpermHandle {
 //			return false;
 //		}
 		logger.debug("node list {}", user.getNodes());
-		logger.debug("group list {}", luckPerms.getGroupManager().getLoadedGroups());
+		luckPerms.getGroupManager().loadAllGroups();
+		luckPerms.getGroupManager().getLoadedGroups().forEach(group -> {
+			logger.debug("group list {}", group.getName());
+		});
 		Group whiteGroup = luckPerms.getGroupManager().getGroup(this.whitelistGroup);
 		if (whiteGroup == null) {
 			logger.warn("未查找到组{}，请检查配置", this.whitelistGroup);
