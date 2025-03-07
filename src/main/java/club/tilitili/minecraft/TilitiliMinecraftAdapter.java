@@ -37,7 +37,7 @@ import java.util.UUID;
 		name = "tilitili-minecraft-adapter",
 		version = "1.1",
 		dependencies = {
-				@Dependency(id = "luckperms"),
+				@Dependency(id = "luckperms", optional = true),
 		}
 )
 public class TilitiliMinecraftAdapter {
@@ -47,7 +47,7 @@ public class TilitiliMinecraftAdapter {
 	private final ProxyServer proxyServer;
 	private final HttpClient httpClient;
 	private final Config config;
-	private final LuckpermHandle luckpermHandle;
+	private LuckpermHandle luckpermHandle;
 
 	@Inject
 	public TilitiliMinecraftAdapter(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectory) {
@@ -56,6 +56,10 @@ public class TilitiliMinecraftAdapter {
 		this.config = new Config(this, dataDirectory);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
+	}
+
+	@Subscribe
+	public void onProxyInitialization() {
 		luckpermHandle = new LuckpermHandle(this);
 	}
 
