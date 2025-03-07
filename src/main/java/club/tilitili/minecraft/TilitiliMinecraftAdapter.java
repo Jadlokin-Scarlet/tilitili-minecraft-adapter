@@ -65,7 +65,6 @@ public class TilitiliMinecraftAdapter {
 
 	@Subscribe
 	public void onProxyInitialization(ProxyInitializeEvent event) {
-		this.logger.info("onProxyInitialization");
 		luckpermHandle = new LuckpermHandle(this);
 		CommandManager commandManager = proxyServer.getCommandManager();
 		CommandMeta commandMeta = commandManager.metaBuilder("tma")
