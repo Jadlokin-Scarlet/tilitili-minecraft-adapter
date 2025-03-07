@@ -1,5 +1,7 @@
 package club.tilitili.minecraft.config;
 
+import club.tilitili.minecraft.TilitiliMinecraftAdapter;
+import org.slf4j.Logger;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
@@ -15,8 +17,10 @@ public class Config {
 	private String hookUrl;
 	private String whitelistGroup;
 	private boolean luckpermEnable;
+	private final Logger logger;
 
-	public Config(Path dataDirectory) {
+	public Config(TilitiliMinecraftAdapter plugin, Path dataDirectory) {
+		this.logger = plugin.getLogger();
 		this.dataDirectory = dataDirectory;
 		this.loadConfig();
 	}
@@ -78,6 +82,7 @@ public class Config {
 	}
 
 	public boolean hasHookUrl() {
+		logger.info("check hook url {}", hookUrl);
 		return hookUrl != null && !"https://report.hookUrl.com".equals(hookUrl);
 	}
 

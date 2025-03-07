@@ -53,7 +53,7 @@ public class TilitiliMinecraftAdapter {
 	public TilitiliMinecraftAdapter(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectory) {
 		this.proxyServer = proxyServer;
 		this.logger = logger;
-		this.config = new Config(dataDirectory);
+		this.config = new Config(this, dataDirectory);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
 		luckpermHandle = new LuckpermHandle(this);
@@ -102,6 +102,7 @@ public class TilitiliMinecraftAdapter {
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
 		if (!config.hasHookUrl()) {
+			logger.info("hook url no found");
 			return;
 		}
 		String req = playerEvent.toString();
