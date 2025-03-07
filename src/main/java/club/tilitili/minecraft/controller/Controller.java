@@ -65,7 +65,7 @@ public class Controller {
 			try {
 				return BaseModel.success(plugin.getPlayers());
 			} catch (Exception e) {
-				logger.warn("Error while get server", e);
+				logger.warn("Error while get players", e);
 				return BaseModel.fail();
 			}
 		});
@@ -74,7 +74,7 @@ public class Controller {
 			try {
 				return BaseModel.success(plugin.getPlayers());
 			} catch (Exception e) {
-				logger.warn("Error while get server", e);
+				logger.warn("Error while get all players", e);
 				return BaseModel.fail();
 			}
 		});
