@@ -16,6 +16,7 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
+import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
@@ -63,7 +64,7 @@ public class TilitiliMinecraftAdapter {
 	}
 
 	@Subscribe
-	public void onProxyInitialization() {
+	public void onProxyInitialization(ProxyInitializeEvent event) {
 		this.logger.info("onProxyInitialization");
 		luckpermHandle = new LuckpermHandle(this);
 		CommandManager commandManager = proxyServer.getCommandManager();
