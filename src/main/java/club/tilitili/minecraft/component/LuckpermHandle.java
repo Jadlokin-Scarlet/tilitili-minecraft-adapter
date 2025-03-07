@@ -39,6 +39,8 @@ public class LuckpermHandle {
 //			logger.warn("未查找到玩家，请检查输入或玩家可能不在线");
 //			return false;
 //		}
+		logger.debug("node list {}", user.getPrimaryGroup());
+		logger.debug("node list {}", user.data());
 		logger.debug("node list {}", user.getNodes());
 		luckPerms.getGroupManager().loadAllGroups();
 		luckPerms.getGroupManager().getLoadedGroups().forEach(group -> {
