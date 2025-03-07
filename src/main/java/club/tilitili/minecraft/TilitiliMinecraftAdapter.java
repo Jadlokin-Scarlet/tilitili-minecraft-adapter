@@ -1,7 +1,7 @@
 package club.tilitili.minecraft;
 
-import club.tilitili.minecraft.component.LuckpermHandle;
 import club.tilitili.minecraft.command.CmdHandler;
+import club.tilitili.minecraft.component.LuckpermHandle;
 import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
@@ -9,6 +9,8 @@ import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import club.tilitili.minecraft.util.Util;
 import com.google.inject.Inject;
+import com.velocitypowered.api.command.CommandManager;
+import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
@@ -57,12 +59,17 @@ public class TilitiliMinecraftAdapter {
 		this.config = new Config(this, dataDirectory);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
-		new CmdHandler(this);
 	}
 
 	@Subscribe
 	public void onProxyInitialization() {
 		luckpermHandle = new LuckpermHandle(this);
+		CommandManager commandManager = proxyServer.getCommandManager();
+		CommandMeta commandMeta = commandManager.metaBuilder("tma")
+				.plugin(this)
+				.build();
+		CmdHandler cmdHandler = new CmdHandler(this);
+		commandManager.register(commandMeta, cmdHandler);
 	}
 
 
@@ -71,14 +78,14 @@ public class TilitiliMinecraftAdapter {
 		String currentServerName = event.getPlayer().getCurrentServer().orElseThrow().getServer().getServerInfo().getName();
 		String playerName = event.getPlayer().getUsername();
 		// []
-//		logger.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getPlayerSettings())));
+//		this.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getPlayerSettings())));
 		// {"settings":{"locale":"zh_cn","viewDistance":12,"chatVisibility":0,"chatColors":true,"difficulty":0,"skinParts":127,"mainHand":1,"textFilteringEnabled":false,"clientListingAllowed":true,"particleStatus":0},"parts":{"bitmask":127},"locale":"zh_CN"}
-//		logger.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfile())));
+//		this.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfile())));
 		// {"id":"4053f6a4-b240-371b-b6a9-94d4fd2072ac","undashedId":"4053f6a4b240371bb6a994d4fd2072ac","name":"baize","properties":[{"name":"textures","value":"ewogICJ0aW1lc3RhbXAiIDogMTc0MTMyNzI2MDI0OSwKICAicHJvZmlsZUlkIiA6ICIwNDVjODM0YWYzMmY0Y2JjODVlN2MyMzIyNWFkZGY1OCIsCiAgInByb2ZpbGVOYW1lIiA6ICJiYWl6ZSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS81NzhkNGRlMTdkNmM2NTc3NTM1ZmNmZjc5M2Y5N2RhMTNhN2VkZDg0ZjZhMGU5MWFmY2JmN2MwYjRmZDk1MGZhIgogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8yMzQwYzBlMDNkZDI0YTExYjE1YThiMzNjMmE3ZTllMzJhYmIyMDUxYjI0ODFkMGJhN2RlZmQ2MzVjYTdhOTMzIgogICAgfQogIH0KfQ\u003d\u003d","signature":"YY5yt0tkRz7URZB4fVGAiq8wvKzGCgupOTETDvS817yEsAstOWp6DJIBmNjbp/HVC6tniZ4ZNgCI8a98TXN8ww5wbT+D8N1kKX6CCvoh4g0TSkOdWpCOQzHk0uP7Dq+XaVtnuVcelGPJqE5eGcwJsQVmGbSayKzSHDRwpWw9bI6xphwzyK4IjEahwzZ1jfnJBz84HA4UsX+5dMxQIAXb1HloAklg5/UNT7JZibv2qiy8H4l3K8E35VdOz3bcrcDdlGGe78utcoswBmbucktnhFfna7fzYj+XJivSdZwxB1fP6UKXWCyKVqKpLNwBAqRUYUg8navt/LVNQB6ljgz/zqgcSEpu1axacdFoiwWY2I+fMKrFr8YwDj+CfkNtc88qW/0u4zCgxuIUsM0qkjuA6ElsVa/pErwbViPdI4TR5eyYxAbnxc4bniXBI//XzOrQ2w0VuEIMhpO7pQ3Hp3WfbuyEaig0TW1fWdOLuKxWzU+zgkNdCcsQi8RAXObPrWMJ93R4XHc2bsKYRf+zDYjdbuBGlvX4HFzDTS7wYzENdysdIws7nWlKJdIU5k0IDCssFVm8/Asw4e211LKczGOWdoU2Z+1dLxb65B/l4WW4s5oBmBbk1vu5A/ujMpi7CunCx7SSJKHaD1gdm/pxevx+wb3Wt9gpxFyMCc7X1MkHOsc\u003d"}]}
-//		logger.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfileProperties())));
+//		this.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfileProperties())));
 		UUID uuid = event.getPlayer().getUniqueId();
 		String message = event.getMessage();
-		logger.info("[" + currentServerName + "]<" + playerName + "> " + message);
+		this.info("[" + currentServerName + "]<" + playerName + "> " + message);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message);
 		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
 		this.sendPlayerEvent(playerEvent);
@@ -87,7 +94,7 @@ public class TilitiliMinecraftAdapter {
 	public void onPlayerJoin(PostLoginEvent event) {
 		String playerName = event.getPlayer().getUsername();
 		UUID uuid = event.getPlayer().getUniqueId();
-//		logger.debug(playerName + "> join game");
+//		this.info(playerName + "> join game");
 		String joinMessage = String.format("%s joined the game", playerName);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerJoin").setPlayerName(playerName).setJoinMessage(joinMessage);
 		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
@@ -97,7 +104,7 @@ public class TilitiliMinecraftAdapter {
 	public void onPlayerQuit(DisconnectEvent event) {
 		String playerName = event.getPlayer().getUsername();
 		UUID uuid = event.getPlayer().getUniqueId();
-//		logger.debug(playerName + "> leave game");
+//		this.info(playerName + "> leave game");
 		String quitMessage = String.format("%s left the game", playerName);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerQuit").setPlayerName(playerName).setQuitMessage(quitMessage);
 		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
@@ -108,7 +115,7 @@ public class TilitiliMinecraftAdapter {
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
 		if (!config.hasHookUrl()) {
-			logger.info("hook url no found");
+			this.info("hook url no found");
 			return;
 		}
 		String req = playerEvent.toString();
@@ -120,14 +127,14 @@ public class TilitiliMinecraftAdapter {
 		HttpRequest httpPost = requestBuilder.build();
 		try  {
 			HttpResponse<String> httpResponse = httpClient.send(httpPost, HttpResponse.BodyHandlers.ofString());
-			logger.info("[sendPlayerEvent] got result url={} params={} resp={}", config.getHookUrl(), req, httpResponse);
+			this.info("[sendPlayerEvent] got result url={} params={} resp={}", config.getHookUrl(), req, httpResponse);
 		} catch (IOException | InterruptedException e) {
-			logger.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", config.getHookUrl(), req), e);
+			this.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", config.getHookUrl(), req), e);
 		}
 	}
 
 	public void broadcast(String playerName, String message) {
-		logger.info("send message to %s : %s".formatted(playerName, message));
+		this.info("send message to %s : %s".formatted(playerName, message));
 		RegisteredServer server = Util.timeoutGet(() -> {
 			Optional<Player> player = proxyServer.getPlayer(playerName);
 			if (player.isPresent()) {
@@ -138,16 +145,16 @@ public class TilitiliMinecraftAdapter {
 			}
 			return null;
 		}, 5);
-		logger.info("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
+		this.info("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
 		server.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public void tell(String playerName, String message) {
-		logger.debug("[" + playerName + "] " + message);
+		this.info("[" + playerName + "] " + message);
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
 		player.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public boolean addWhitelist(String playerName) {
-		logger.debug("[" + playerName + "] add white list");
+		this.info("[" + playerName + "] add white list");
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
 		return luckpermHandle.addWhitelist(player.getUniqueId());
 	}
@@ -161,11 +168,27 @@ public class TilitiliMinecraftAdapter {
 		return new ServerDTO().setName("velocity server");
 	}
 
-	public Logger getLogger() {
-		return logger;
-	}
-
 	public Config getConfig() {
 		return config;
+	}
+
+	public void info(String text) {
+		if (Config.LOG_LEVEL_DEBUG.equals(config.getLogLevel())) {
+			logger.debug(text);
+		} else {
+			logger.info(text);
+		}
+	}
+
+	public void info(String text, Object... args) {
+		if (Config.LOG_LEVEL_DEBUG.equals(config.getLogLevel())) {
+			logger.debug(text, args);
+		} else {
+			logger.info(text, args);
+		}
+	}
+
+	public void warn(String text, Throwable e) {
+		logger.warn(text, e);
 	}
 }

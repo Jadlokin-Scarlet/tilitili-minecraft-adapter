@@ -1,7 +1,6 @@
 package club.tilitili.minecraft.config;
 
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
-import org.slf4j.Logger;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
@@ -12,15 +11,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class Config {
+	private final TilitiliMinecraftAdapter plugin;
 	private final Path dataDirectory;
 	private Integer httpPort;
 	private String hookUrl;
 	private String whitelistGroup;
 	private boolean luckpermEnable;
-	private final Logger logger;
+	private String logLevel;
+	
+	public static final String LOG_LEVEL_INFO = "info";
+	public static final String LOG_LEVEL_DEBUG = "debug";
 
 	public Config(TilitiliMinecraftAdapter plugin, Path dataDirectory) {
-		this.logger = plugin.getLogger();
+		this.plugin = plugin;
 		this.dataDirectory = dataDirectory;
 		this.loadConfig();
 	}
@@ -28,13 +31,14 @@ public class Config {
 	public void loadConfig() {
 		CommentedConfigurationNode node = this.getNode();
 		this.httpPort = node.node("http").node("port").getInt(8080);
-		logger.debug("tilitili-minecraft-adapter load config http port: " + this.httpPort);
+		plugin.info("tilitili-minecraft-adapter load config http port: " + this.httpPort);
 		this.hookUrl = node.node("re-http").node("url").getString();
-		logger.debug("tilitili-minecraft-adapter load config hook url: " + this.hookUrl);
+		plugin.info("tilitili-minecraft-adapter load config hook url: " + this.hookUrl);
 		this.luckpermEnable = node.node("luckperms").node("enable").getBoolean(false);
-		logger.debug("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
+		plugin.info("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
 		this.whitelistGroup = node.node("luckperms").node("whitelistGroup").getString();
-		logger.debug("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
+		plugin.info("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
+		this.logLevel = node.node("log").node("level").getString(LOG_LEVEL_INFO);
 	}
 
 	private CommentedConfigurationNode getNode() {
@@ -86,11 +90,15 @@ public class Config {
 	}
 
 	public boolean hasHookUrl() {
-		logger.info("check hook url {}", hookUrl);
+		plugin.info("check hook url {}", hookUrl);
 		return hookUrl != null && !"https://report.hookUrl.com".equals(hookUrl);
 	}
 
 	public String getWhitelistGroup() {
 		return whitelistGroup;
+	}
+
+	public String getLogLevel() {
+		return logLevel;
 	}
 }
