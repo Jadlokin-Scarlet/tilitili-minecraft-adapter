@@ -28,9 +28,13 @@ public class Config {
 	public void loadConfig() {
 		CommentedConfigurationNode node = this.getNode();
 		this.httpPort = node.node("http.port").getInt(8080);
+		logger.info("tilitili-minecraft-adapter load config http port: " + this.httpPort);
 		this.hookUrl = node.node("re-http.url").getString();
+		logger.info("tilitili-minecraft-adapter load config hook url: " + this.hookUrl);
 		this.luckpermEnable = node.node("luckperms.enable").getBoolean(false);
+		logger.info("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
 		this.whitelistGroup = node.node("luckperms.whitelistGroup").getString();
+		logger.info("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
 	}
 
 	private CommentedConfigurationNode getNode() {
