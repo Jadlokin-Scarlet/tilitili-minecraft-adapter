@@ -37,7 +37,7 @@ import java.util.UUID;
 		name = "tilitili-minecraft-adapter",
 		version = "1.1",
 		dependencies = {
-				@Dependency(id = "luckperms", optional = true),
+				@Dependency(id = "luckperms"),
 		}
 )
 public class TilitiliMinecraftAdapter {
