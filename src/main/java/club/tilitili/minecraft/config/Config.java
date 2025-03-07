@@ -47,6 +47,7 @@ public class Config {
 			}
 		}
 		final Path config = dataDirectory.resolve("config.yml");
+		logger.info("config path {}", config);
 		try (InputStream stream = this.getClass().getClassLoader().getResourceAsStream("config.yml")) {
 			// 刷新example
 			final Path exampleConfig = dataDirectory.resolve("config.yml.example");
