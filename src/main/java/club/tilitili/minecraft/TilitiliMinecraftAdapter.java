@@ -1,6 +1,7 @@
 package club.tilitili.minecraft;
 
 import club.tilitili.minecraft.component.LuckpermHandle;
+import club.tilitili.minecraft.command.CmdHandler;
 import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
@@ -56,6 +57,7 @@ public class TilitiliMinecraftAdapter {
 		this.config = new Config(this, dataDirectory);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
+		new CmdHandler(this);
 	}
 
 	@Subscribe
