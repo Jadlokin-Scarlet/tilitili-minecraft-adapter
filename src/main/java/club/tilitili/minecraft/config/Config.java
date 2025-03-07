@@ -1,6 +1,8 @@
 package club.tilitili.minecraft.config;
 
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
+import club.tilitili.minecraft.util.ConfigLogger;
+import org.slf4j.event.Level;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
@@ -11,26 +13,23 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class Config {
-	private final TilitiliMinecraftAdapter plugin;
+	private final ConfigLogger logger;
 	private final Path dataDirectory;
 	private Integer httpPort;
 	private String hookUrl;
 	private String whitelistGroup;
 	private boolean luckpermEnable;
-	private String logLevel;
-	
-	public static final String LOG_LEVEL_INFO = "info";
-	public static final String LOG_LEVEL_DEBUG = "debug";
+	private Level logLevel;
 
 	public Config(TilitiliMinecraftAdapter plugin, Path dataDirectory) {
-		this.plugin = plugin;
+		this.logger = plugin.getLogger();
 		this.dataDirectory = dataDirectory;
 		this.loadConfig();
 	}
 
 	public void loadConfig() {
 		CommentedConfigurationNode node = this.getNode();
-		this.logLevel = node.node("log").node("level").getString(LOG_LEVEL_INFO);
+		this.logLevel = Level.valueOf(node.node("log").node("level").getString(Level.INFO.toString()).toUpperCase());
 
 		this.httpPort = node.node("http").node("port").getInt(8080);
 //		plugin.info("tilitili-minecraft-adapter load config http port: " + this.httpPort);
@@ -91,7 +90,7 @@ public class Config {
 	}
 
 	public boolean hasHookUrl() {
-		plugin.info("check hook url {}", hookUrl);
+		logger.debug("check hook url {}", hookUrl);
 		return hookUrl != null && !"https://report.hookUrl.com".equals(hookUrl);
 	}
 
@@ -99,7 +98,7 @@ public class Config {
 		return whitelistGroup;
 	}
 
-	public String getLogLevel() {
+	public Level getLogLevel() {
 		return logLevel;
 	}
 }

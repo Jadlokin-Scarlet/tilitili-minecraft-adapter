@@ -7,6 +7,7 @@ import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
 import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
+import club.tilitili.minecraft.util.ConfigLogger;
 import club.tilitili.minecraft.util.Util;
 import com.google.inject.Inject;
 import com.velocitypowered.api.command.CommandManager;
@@ -46,7 +47,7 @@ import java.util.UUID;
 public class TilitiliMinecraftAdapter {
 	private static final int TIME_OUT = 4;
 
-	private final Logger logger;
+	private final ConfigLogger logger;
 	private final ProxyServer proxyServer;
 	private final HttpClient httpClient;
 	private final Config config;
@@ -55,8 +56,8 @@ public class TilitiliMinecraftAdapter {
 	@Inject
 	public TilitiliMinecraftAdapter(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectory) {
 		this.proxyServer = proxyServer;
-		this.logger = logger;
 		this.config = new Config(this, dataDirectory);
+		this.logger = new ConfigLogger(logger, config);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
 	}
@@ -85,7 +86,7 @@ public class TilitiliMinecraftAdapter {
 //		this.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfileProperties())));
 		UUID uuid = event.getPlayer().getUniqueId();
 		String message = event.getMessage();
-		this.info("[" + currentServerName + "]<" + playerName + "> " + message);
+		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message);
 		playerEvent.setPlayer(new PlayerEventPlayer().setDisplayName(playerName).setUuid(uuid).setBanned(false));
 		this.sendPlayerEvent(playerEvent);
@@ -115,7 +116,7 @@ public class TilitiliMinecraftAdapter {
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
 		if (!config.hasHookUrl()) {
-			this.info("hook url no found");
+			logger.debug("hook url no found");
 			return;
 		}
 		String req = playerEvent.toString();
@@ -127,14 +128,14 @@ public class TilitiliMinecraftAdapter {
 		HttpRequest httpPost = requestBuilder.build();
 		try  {
 			HttpResponse<String> httpResponse = httpClient.send(httpPost, HttpResponse.BodyHandlers.ofString());
-			this.info("[sendPlayerEvent] got result url={} params={} resp={}", config.getHookUrl(), req, httpResponse);
+			logger.debug("[sendPlayerEvent] got result url={} params={} resp={}", config.getHookUrl(), req, httpResponse);
 		} catch (IOException | InterruptedException e) {
-			this.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", config.getHookUrl(), req), e);
+			logger.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", config.getHookUrl(), req), e);
 		}
 	}
 
 	public void broadcast(String playerName, String message) {
-		this.info("send message to %s : %s".formatted(playerName, message));
+		logger.debug("send message to %s : %s".formatted(playerName, message));
 		RegisteredServer server = Util.timeoutGet(() -> {
 			Optional<Player> player = proxyServer.getPlayer(playerName);
 			if (player.isPresent()) {
@@ -145,16 +146,16 @@ public class TilitiliMinecraftAdapter {
 			}
 			return null;
 		}, 5);
-		this.info("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
+		logger.debug("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
 		server.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public void tell(String playerName, String message) {
-		this.info("[" + playerName + "] " + message);
+		logger.debug("[" + playerName + "] " + message);
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
 		player.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public boolean addWhitelist(String playerName) {
-		this.info("[" + playerName + "] add white list");
+		logger.debug("[" + playerName + "] add white list");
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
 		return luckpermHandle.addWhitelist(player.getUniqueId());
 	}
@@ -172,23 +173,7 @@ public class TilitiliMinecraftAdapter {
 		return config;
 	}
 
-	public void info(String text) {
-		if (Config.LOG_LEVEL_DEBUG.equals(config.getLogLevel())) {
-			logger.debug(text);
-		} else {
-			logger.info(text);
-		}
-	}
-
-	public void info(String text, Object... args) {
-		if (Config.LOG_LEVEL_DEBUG.equals(config.getLogLevel())) {
-			logger.debug(text, args);
-		} else {
-			logger.info(text, args);
-		}
-	}
-
-	public void warn(String text, Throwable e) {
-		logger.warn(text, e);
+	public ConfigLogger getLogger() {
+		return logger;
 	}
 }

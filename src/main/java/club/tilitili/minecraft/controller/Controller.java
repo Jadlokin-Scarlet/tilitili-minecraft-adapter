@@ -3,6 +3,7 @@ package club.tilitili.minecraft.controller;
 import club.tilitili.minecraft.TilitiliMinecraftAdapter;
 import club.tilitili.minecraft.entity.BaseModel;
 import club.tilitili.minecraft.entity.TellRequestDTO;
+import club.tilitili.minecraft.util.ConfigLogger;
 import club.tilitili.minecraft.util.Util;
 import spark.Request;
 import spark.Response;
@@ -11,6 +12,7 @@ import spark.Spark;
 public class Controller {
 
 	public Controller(TilitiliMinecraftAdapter plugin) {
+		ConfigLogger logger = plugin.getLogger();
 		Spark.port(plugin.getConfig().getHttpPort());
 		Spark.post("/v1/chat/broadcast", (request, response) -> {
 			try {
@@ -19,7 +21,7 @@ public class Controller {
 				plugin.broadcast(playerName, message);
 				return BaseModel.success();
 			} catch (Exception e) {
-				plugin.warn("Error while broadcasting message", e);
+				logger.warn("Error while broadcasting message", e);
 				return BaseModel.fail();
 			}
 		});
@@ -31,7 +33,7 @@ public class Controller {
 				plugin.tell(playerName, message);
 				return BaseModel.success();
 			} catch (Exception e) {
-				plugin.warn("Error while tell message", e);
+				logger.warn("Error while tell message", e);
 				return BaseModel.fail();
 			}
 		});
@@ -40,7 +42,7 @@ public class Controller {
 			try {
 				return BaseModel.success(plugin.getServer());
 			} catch (Exception e) {
-				plugin.warn("Error while get server", e);
+				logger.warn("Error while get server", e);
 				return BaseModel.fail();
 			}
 		});
@@ -54,7 +56,7 @@ public class Controller {
 					return BaseModel.fail();
 				}
 			} catch (Exception e) {
-				plugin.warn("Error while get server", e);
+				logger.warn("Error while get server", e);
 				return BaseModel.fail();
 			}
 		});
