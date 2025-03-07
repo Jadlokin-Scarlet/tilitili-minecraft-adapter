@@ -61,7 +61,7 @@ public class Controller {
 			}
 		});
 
-		Spark.post("/v1/players", (Request request, Response response) -> {
+		Spark.get("/v1/players", (Request request, Response response) -> {
 			try {
 				return plugin.getPlayers();
 			} catch (Exception e) {
@@ -70,7 +70,7 @@ public class Controller {
 			}
 		});
 
-		Spark.post("/v1/players/all", (Request request, Response response) -> {
+		Spark.get("/v1/players/all", (Request request, Response response) -> {
 			try {
 				return plugin.getPlayers();
 			} catch (Exception e) {
