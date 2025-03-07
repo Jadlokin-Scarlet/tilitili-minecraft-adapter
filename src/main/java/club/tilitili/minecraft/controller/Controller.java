@@ -69,5 +69,14 @@ public class Controller {
 				return BaseModel.fail();
 			}
 		});
+
+		Spark.post("/v1/players/all", (Request request, Response response) -> {
+			try {
+				return BaseModel.success(plugin.getPlayers());
+			} catch (Exception e) {
+				logger.warn("Error while get server", e);
+				return BaseModel.fail();
+			}
+		});
 	}
 }
