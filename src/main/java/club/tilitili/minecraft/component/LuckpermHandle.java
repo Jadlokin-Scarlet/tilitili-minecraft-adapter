@@ -39,13 +39,14 @@ public class LuckpermHandle {
 //			logger.warn("未查找到玩家，请检查输入或玩家可能不在线");
 //			return false;
 //		}
+		logger.debug("node list {}", user.getNodes());
+		logger.debug("group list {}", luckPerms.getGroupManager().getLoadedGroups());
 		Group whiteGroup = luckPerms.getGroupManager().getGroup(this.whitelistGroup);
 		if (whiteGroup == null) {
 			logger.warn("未查找到组{}，请检查配置", this.whitelistGroup);
 			return false;
 		}
 		InheritanceNode parentNode = InheritanceNode.builder(this.whitelistGroup).build();
-		logger.debug("node list {}", user.getNodes());
 		user.data().clear(node -> node instanceof InheritanceNode);
 		user.data().add(parentNode);
 //		user.data().add(Node.builder(this.whitelistGroup).build());
