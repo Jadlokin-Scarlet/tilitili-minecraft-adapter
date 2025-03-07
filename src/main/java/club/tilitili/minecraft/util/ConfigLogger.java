@@ -15,19 +15,19 @@ public class ConfigLogger {
 
 	public void debug(String msg) {
 		if (config.getLogLevel().toInt() <= Level.DEBUG.toInt()) {
-			logger.debug(msg);
+			logger.info(msg);
 		}
 	}
 
 	public void debug(String format, Object... arguments) {
 		if (config.getLogLevel().toInt() <= Level.DEBUG.toInt()) {
-			logger.debug(format, arguments);
+			logger.info(format, arguments);
 		}
 	}
 
 	public void debug(String msg, Throwable t) {
 		if (config.getLogLevel().toInt() <= Level.DEBUG.toInt()) {
-			logger.debug(msg, t);
+			logger.info(msg, t);
 		}
 	}
 
