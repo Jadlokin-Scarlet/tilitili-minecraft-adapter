@@ -9,11 +9,14 @@ import club.tilitili.minecraft.entity.PlayerEventPlayer;
 import club.tilitili.minecraft.entity.ServerDTO;
 import club.tilitili.minecraft.util.ConfigLogger;
 import club.tilitili.minecraft.util.Util;
+import com.google.common.io.ByteArrayDataInput;
+import com.google.common.io.ByteStreams;
 import com.google.inject.Inject;
 import com.velocitypowered.api.command.CommandManager;
 import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
@@ -23,6 +26,7 @@ import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.ServerConnection;
+import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.slf4j.Logger;
@@ -55,6 +59,8 @@ public class TilitiliMinecraftAdapter {
 	private final Config config;
 	private LuckpermHandle luckpermHandle;
 
+	public static final MinecraftChannelIdentifier PLAYER_DEATH_IDENTIFIER = MinecraftChannelIdentifier.from("tilitili:PlayerDeath");
+
 	@Inject
 	public TilitiliMinecraftAdapter(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectory) {
 		this.proxyServer = proxyServer;
@@ -62,6 +68,7 @@ public class TilitiliMinecraftAdapter {
 		this.logger = new ConfigLogger(logger, config);
 		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 		new Controller(this);
+		this.proxyServer.getChannelRegistrar().register(PLAYER_DEATH_IDENTIFIER);
 	}
 
 	@Subscribe
@@ -109,6 +116,27 @@ public class TilitiliMinecraftAdapter {
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerQuit").setPlayerName(playerName).setQuitMessage(quitMessage);
 		playerEvent.setPlayer(new PlayerEventPlayer(event.getPlayer()));
 		this.sendPlayerEvent(playerEvent);
+	}
+	@Subscribe
+	public void onPluginMessageFromBackend(PluginMessageEvent event) {
+		// only attempt parsing the data if the source is a backend server
+		if (!(event.getSource() instanceof ServerConnection backend)) {
+			return;
+		}
+
+		if (PLAYER_DEATH_IDENTIFIER.equals(event.getIdentifier())) {
+			event.setResult(PluginMessageEvent.ForwardResult.handled());
+
+			ByteArrayDataInput in = ByteStreams.newDataInput(event.getData());
+			String playerName = in.readLine();
+			String deathMessage = in.readLine();
+			logger.info("[onPluginMessageFromBackend] get death message player={} message={}", playerName, deathMessage);
+			// handle packet data
+			Player player = this.proxyServer.getPlayer(playerName).orElseThrow();
+			PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerDeath").setPlayerName(playerName).setQuitMessage(deathMessage);
+			playerEvent.setPlayer(new PlayerEventPlayer(player));
+			this.sendPlayerEvent(playerEvent);
+		}
 	}
 
 
