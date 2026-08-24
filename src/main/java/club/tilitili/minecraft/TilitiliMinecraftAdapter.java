@@ -2,6 +2,7 @@ package club.tilitili.minecraft;
 
 import club.tilitili.minecraft.command.CmdHandler;
 import club.tilitili.minecraft.component.LuckpermHandle;
+import club.tilitili.minecraft.component.WhitelistApiHandle;
 import club.tilitili.minecraft.config.Config;
 import club.tilitili.minecraft.controller.Controller;
 import club.tilitili.minecraft.entity.PlayerEvent;
@@ -51,13 +52,14 @@ import java.util.stream.Collectors;
 		}
 )
 public class TilitiliMinecraftAdapter {
-	private static final int TIME_OUT = 4;
+	public static final int TIME_OUT = 4;
 
 	private final ConfigLogger logger;
 	private final ProxyServer proxyServer;
 	private final HttpClient httpClient;
 	private final Config config;
 	private LuckpermHandle luckpermHandle;
+	private WhitelistApiHandle whitelistApiHandle;
 
 	public static final MinecraftChannelIdentifier PLAYER_DEATH_IDENTIFIER = MinecraftChannelIdentifier.from("tilitili:PlayerDeath");
 
@@ -66,7 +68,11 @@ public class TilitiliMinecraftAdapter {
 		this.proxyServer = proxyServer;
 		this.config = new Config(this, dataDirectory);
 		this.logger = new ConfigLogger(logger, config);
-		this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIME_OUT)).followRedirects(HttpClient.Redirect.ALWAYS).build();
+		this.httpClient = HttpClient.newBuilder()
+				.connectTimeout(Duration.ofSeconds(TIME_OUT))
+				.followRedirects(HttpClient.Redirect.ALWAYS)
+				.build();
+		this.whitelistApiHandle = new WhitelistApiHandle(this);
 		new Controller(this);
 		this.proxyServer.getChannelRegistrar().register(PLAYER_DEATH_IDENTIFIER);
 	}
@@ -186,9 +192,47 @@ public class TilitiliMinecraftAdapter {
 		player.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public boolean addWhitelist(String playerName) {
-		logger.debug("[" + playerName + "] add white list");
-		Player player = proxyServer.getPlayer(playerName).orElseThrow();
-		return luckpermHandle.addWhitelist(player);
+		// 入口统一参数校验：任一非法立即拦截，不执行任何渠道
+		if (playerName == null || playerName.isEmpty() || playerName.contains(" ") || playerName.contains("/") || playerName.length() > 16) {
+			logger.debug("[addWhitelist] playerName 非法，取消加白 playerName={}", playerName);
+			return false;
+		}
+
+		// 渠道一：外部 Whitelist API（配置完整时执行；url 缺失或 api-key 缺失时跳过该渠道，不影响另一渠道）
+		boolean apiExecuted = false;
+		boolean apiResult = false;
+		if (config.isWhitelistApiReady()) {
+			apiExecuted = true;
+			apiResult = whitelistApiHandle.addWhitelist(playerName);
+		} else {
+			logger.debug("[addWhitelist] whitelist-api 渠道跳过（url 未配置或 api-key 缺失）playerName={}", playerName);
+		}
+
+		// 渠道二：LuckPerms 渠道（启用且 handle 就绪且玩家在线时执行；否则标记为"未执行"）
+		boolean lpExecuted = false;
+		boolean lpResult = false;
+		if (config.isLuckpermEnable() && luckpermHandle != null) {
+			Player player = proxyServer.getPlayer(playerName).orElse(null);
+			if (player != null) {
+				lpExecuted = true;
+				try {
+					lpResult = luckpermHandle.addWhitelist(player);
+				} catch (Exception e) {
+					logger.warn(String.format("[addWhitelist] luckperms 渠道执行异常 playerName=%s", playerName), e);
+					lpResult = false;
+				}
+			} else {
+				logger.debug("[addWhitelist] 玩家不在线，LuckPerms 渠道标记为未执行 playerName={}", playerName);
+			}
+		} else {
+			logger.debug("[addWhitelist] luckperms 未启用或未初始化，渠道标记为未执行 playerName={}", playerName);
+		}
+
+		// 结果聚合：默认"任一渠道成功即整体成功"；全未执行或全部失败时返回失败
+		boolean aggregated = (apiExecuted && apiResult) || (lpExecuted && lpResult);
+		logger.debug("[addWhitelist] 双渠道聚合结果 aggregated={} apiExecuted={} apiResult={} lpExecuted={} lpResult={} playerName={}",
+				aggregated, apiExecuted, apiResult, lpExecuted, lpResult, playerName);
+		return aggregated;
 	}
 
 	public void reload() {

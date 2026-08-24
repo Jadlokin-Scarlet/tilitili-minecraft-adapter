@@ -8,6 +8,8 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -18,6 +20,8 @@ public class Config {
 	private String hookUrl;
 	private String whitelistGroup;
 	private boolean luckpermEnable;
+	private String whitelistApiUrl;
+	private String whitelistApiKey;
 	private Level logLevel;
 
 	public Config(TilitiliMinecraftAdapter plugin, Path dataDirectory) {
@@ -38,6 +42,19 @@ public class Config {
 //		plugin.info("tilitili-minecraft-adapter load config luckperms enable: " + this.luckpermEnable);
 		this.whitelistGroup = node.node("luckperms").node("whitelistGroup").getString();
 //		plugin.info("tilitili-minecraft-adapter load config luckperms whitelist group: " + this.whitelistGroup);
+
+		this.whitelistApiUrl = node.node("whitelist-api").node("url").getString("");
+		this.whitelistApiKey = node.node("whitelist-api").node("api-key").getString("");
+		Object rawUrl = node.node("whitelist-api").node("url").raw();
+		Object rawApiKey = node.node("whitelist-api").node("api-key").raw();
+		if (rawUrl != null && !(rawUrl instanceof String)) {
+			plugin.getLogger().warn("[whitelist-api] config `url` 类型非法（应为字符串），按未配置处理");
+			this.whitelistApiUrl = "";
+		}
+		if (rawApiKey != null && !(rawApiKey instanceof String)) {
+			plugin.getLogger().warn("[whitelist-api] 配置 `api-key` 类型非法（应为字符串），按未配置处理");
+			this.whitelistApiKey = "";
+		}
 	}
 
 	private CommentedConfigurationNode getNode() {
@@ -101,6 +118,35 @@ public class Config {
 		return logLevel;
 	}
 
+	public String getWhitelistApiUrl() {
+		return whitelistApiUrl;
+	}
+
+	public String getWhitelistApiKey() {
+		return whitelistApiKey;
+	}
+
+	public boolean hasWhitelistApiUrl() {
+		if (whitelistApiUrl == null || whitelistApiUrl.isEmpty()) {
+			return false;
+		}
+		URI uri;
+		try {
+			uri = new URI(whitelistApiUrl);
+		} catch (URISyntaxException e) {
+			return false;
+		}
+		String scheme = uri.getScheme();
+		if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
+			return false;
+		}
+		return uri.getPath() != null && !uri.getPath().isEmpty();
+	}
+
+	public boolean isWhitelistApiReady() {
+		return hasWhitelistApiUrl() && whitelistApiKey != null && !whitelistApiKey.isEmpty();
+	}
+
 
 	@Override
 	public String toString() {
@@ -108,6 +154,8 @@ public class Config {
 				"hookUrl='" + hookUrl + '\'' +
 				", whitelistGroup='" + whitelistGroup + '\'' +
 				", luckpermEnable=" + luckpermEnable +
+				", whitelistApiUrl='" + whitelistApiUrl + '\'' +
+				", whitelistApiKey='" + (whitelistApiKey == null || whitelistApiKey.isEmpty() ? "" : "******") + '\'' +
 				", logLevel=" + logLevel +
 				", httpPort=" + httpPort +
 				", dataDirectory=" + dataDirectory +

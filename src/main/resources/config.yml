@@ -5,5 +5,8 @@ re-http:
 luckperms:
   enable: true
   whitelistGroup: "wanjia"
+whitelist-api:
+  url: ""
+  api-key: ""
 log:
   level: "info"
