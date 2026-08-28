@@ -27,14 +27,26 @@ public class WhitelistApiHandle {
 	 * playerName 采用 URL query 拼接：{baseUrl}?playerName={playerName}
 	 * 若 baseUrl 已带 query，则追加 &playerName=...
 	 */
-	private String buildAddWhitelistUrl(String playerName) {
-		String baseUrl = plugin.getConfig().getWhitelistApiUrl();
+	private String buildAddWhitelistUrl(String playerName, String api) {
+		String baseUrl = plugin.getConfig().getWhitelistApiUrl() + "/api/whitelist/" + api;
 		String encoded = URLEncoder.encode(playerName, StandardCharsets.UTF_8);
 		return baseUrl.contains("?") ? baseUrl + "&name=" + encoded : baseUrl + "?name=" + encoded;
 	}
 
 	public boolean addWhitelist(String playerName) {
-		String url = buildAddWhitelistUrl(playerName);
+		String url = buildAddWhitelistUrl(playerName, "add");
+		return sendWhitelistRequest(url, playerName);
+	}
+
+	public boolean removeWhitelist(String playerName) {
+		String url = buildAddWhitelistUrl(playerName, "remove");
+		return sendWhitelistRequest(url, playerName);
+	}
+
+	/**
+	 * 抽出的共用 HTTP 请求工具方法：构建 POST 请求、发送、解析 result 字段并判断是否成功。
+	 */
+	private boolean sendWhitelistRequest(String url, String playerName) {
 		String apiKey = plugin.getConfig().getWhitelistApiKey();
 		HttpRequest httpPost = HttpRequest.newBuilder()
 				.uri(URI.create(url))
@@ -48,19 +60,19 @@ public class WhitelistApiHandle {
 			int statusCode = httpResponse.statusCode();
 			String responseBody = httpResponse.body();
 			String result = parseResultField(responseBody);
-			logger.debug("[WhitelistApiHandle] addWhitelist response url={} playerName={} statusCode={} result={}", url, playerName, statusCode, result);
+			logger.debug("[WhitelistApiHandle] setWhitelist response url={} playerName={} statusCode={} result={}", url, playerName, statusCode, result);
 			if (statusCode >= 200 && statusCode < 300
 					&& ("success".equals(result) || "already_in_whitelist".equals(result))) {
-				logger.debug("[WhitelistApiHandle] addWhitelist success url={} playerName={} statusCode={} result={}", url, playerName, statusCode, result);
+				logger.debug("[WhitelistApiHandle] setWhitelist success url={} playerName={} statusCode={} result={}", url, playerName, statusCode, result);
 				return true;
 			}
-			logger.debug("[WhitelistApiHandle] addWhitelist failed url={} playerName={} statusCode={} result={}", url, playerName, statusCode, result);
+			logger.debug("[WhitelistApiHandle] setWhitelist failed url={} playerName={} statusCode={} result={}", url, playerName, statusCode, result);
 			return false;
 		} catch (IOException | InterruptedException e) {
 			if (e instanceof InterruptedException) {
 				Thread.currentThread().interrupt();
 			}
-			logger.warn(String.format("[WhitelistApiHandle] addWhitelist got an Exception url=%s playerName=%s", url, playerName), e);
+			logger.warn(String.format("[WhitelistApiHandle] setWhitelist got an Exception url=%s playerName=%s", url, playerName), e);
 			return false;
 		}
 	}

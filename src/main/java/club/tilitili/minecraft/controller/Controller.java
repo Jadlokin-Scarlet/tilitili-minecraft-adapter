@@ -50,7 +50,8 @@ public class Controller {
 		Spark.post("/v1/server/whitelist", (Request request, Response response) -> {
 			try {
 				String playerName = request.queryParams("playerName");
-				if (plugin.addWhitelist(playerName)) {
+				boolean enable = Boolean.parseBoolean(request.queryParams("enable"));
+				if (plugin.setWhitelist(playerName, enable)) {
 					return BaseModel.success();
 				} else {
 					return BaseModel.fail();
