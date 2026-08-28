@@ -96,7 +96,7 @@ public class TilitiliMinecraftAdapter {
 		// {"id":"4053f6a4-b240-371b-b6a9-94d4fd2072ac","undashedId":"4053f6a4b240371bb6a994d4fd2072ac","name":"baize","properties":[{"name":"textures","value":"ewogICJ0aW1lc3RhbXAiIDogMTc0MTMyNzI2MDI0OSwKICAicHJvZmlsZUlkIiA6ICIwNDVjODM0YWYzMmY0Y2JjODVlN2MyMzIyNWFkZGY1OCIsCiAgInByb2ZpbGVOYW1lIiA6ICJiYWl6ZSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS81NzhkNGRlMTdkNmM2NTc3NTM1ZmNmZjc5M2Y5N2RhMTNhN2VkZDg0ZjZhMGU5MWFmY2JmN2MwYjRmZDk1MGZhIgogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8yMzQwYzBlMDNkZDI0YTExYjE1YThiMzNjMmE3ZTllMzJhYmIyMDUxYjI0ODFkMGJhN2RlZmQ2MzVjYTdhOTMzIgogICAgfQogIH0KfQ\u003d\u003d","signature":"YY5yt0tkRz7URZB4fVGAiq8wvKzGCgupOTETDvS817yEsAstOWp6DJIBmNjbp/HVC6tniZ4ZNgCI8a98TXN8ww5wbT+D8N1kKX6CCvoh4g0TSkOdWpCOQzHk0uP7Dq+XaVtnuVcelGPJqE5eGcwJsQVmGbSayKzSHDRwpWw9bI6xphwzyK4IjEahwzZ1jfnJBz84HA4UsX+5dMxQIAXb1HloAklg5/UNT7JZibv2qiy8H4l3K8E35VdOz3bcrcDdlGGe78utcoswBmbucktnhFfna7fzYj+XJivSdZwxB1fP6UKXWCyKVqKpLNwBAqRUYUg8navt/LVNQB6ljgz/zqgcSEpu1axacdFoiwWY2I+fMKrFr8YwDj+CfkNtc88qW/0u4zCgxuIUsM0qkjuA6ElsVa/pErwbViPdI4TR5eyYxAbnxc4bniXBI//XzOrQ2w0VuEIMhpO7pQ3Hp3WfbuyEaig0TW1fWdOLuKxWzU+zgkNdCcsQi8RAXObPrWMJ93R4XHc2bsKYRf+zDYjdbuBGlvX4HFzDTS7wYzENdysdIws7nWlKJdIU5k0IDCssFVm8/Asw4e211LKczGOWdoU2Z+1dLxb65B/l4WW4s5oBmBbk1vu5A/ujMpi7CunCx7SSJKHaD1gdm/pxevx+wb3Wt9gpxFyMCc7X1MkHOsc\u003d"}]}
 //		this.info("player: %s".formatted(Util.GSONS_WITHOUT_ERROR.toJson(event.getPlayer().getGameProfileProperties())));
 		String message = event.getMessage();
-		logger.info("[" + currentServerName + "]<" + playerName + "> " + message);
+		logger.debug("[" + currentServerName + "]<" + playerName + "> " + message);
 		PlayerEvent playerEvent = new PlayerEvent().setEventType("PlayerChat").setPlayerName(playerName).setMessage(message);
 		playerEvent.setPlayer(new PlayerEventPlayer(event.getPlayer()));
 		this.sendPlayerEvent(playerEvent);
@@ -145,7 +145,7 @@ public class TilitiliMinecraftAdapter {
 
 	private void sendPlayerEvent(PlayerEvent playerEvent) {
 		if (!config.hasHookUrl()) {
-			logger.info("hook url no found");
+			logger.debug("hook url no found");
 			return;
 		}
 		String req = playerEvent.toString();
@@ -157,7 +157,7 @@ public class TilitiliMinecraftAdapter {
 		HttpRequest httpPost = requestBuilder.build();
 		try  {
 			HttpResponse<String> httpResponse = httpClient.send(httpPost, HttpResponse.BodyHandlers.ofString());
-			logger.info("[sendPlayerEvent] got result url={} params={} resp={}", config.getHookUrl(), req, httpResponse);
+			logger.debug("[sendPlayerEvent] got result url={} params={} resp={}", config.getHookUrl(), req, httpResponse);
 		} catch (IOException | InterruptedException e) {
 			logger.warn(String.format("[sendPlayerEvent] got an Exception url=%s params=%s", config.getHookUrl(), req), e);
 		}
@@ -167,7 +167,7 @@ public class TilitiliMinecraftAdapter {
 		if (playerName == null) {
 			proxyServer.sendMessage(MiniMessage.miniMessage().deserialize(message));
 		} else {
-			logger.info("send message to %s : %s".formatted(playerName, message));
+			logger.debug("send message to %s : %s".formatted(playerName, message));
 			RegisteredServer server = Util.timeoutGet(() -> {
 				Optional<Player> player = proxyServer.getPlayer(playerName);
 				if (player.isPresent()) {
@@ -178,19 +178,19 @@ public class TilitiliMinecraftAdapter {
 				}
 				return null;
 			}, 5);
-			logger.info("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
+			logger.debug("send message to %s in %s : %s".formatted(playerName, server.getServerInfo().getName(), message));
 			server.sendMessage(MiniMessage.miniMessage().deserialize(message));
 		}
 	}
 	public void tell(String playerName, String message) {
-		logger.info("[" + playerName + "] " + message);
+		logger.debug("[" + playerName + "] " + message);
 		Player player = proxyServer.getPlayer(playerName).orElseThrow();
 		player.sendMessage(MiniMessage.miniMessage().deserialize(message));
 	}
 	public boolean addWhitelist(String playerName) {
 		// 入口统一参数校验：任一非法立即拦截，不执行任何渠道
 		if (playerName == null || playerName.isEmpty() || playerName.contains(" ") || playerName.contains("/") || playerName.length() > 16) {
-			logger.info("[addWhitelist] playerName 非法，取消加白 playerName={}", playerName);
+			logger.debug("[addWhitelist] playerName 非法，取消加白 playerName={}", playerName);
 			return false;
 		}
 
@@ -201,7 +201,7 @@ public class TilitiliMinecraftAdapter {
 			apiExecuted = true;
 			apiResult = whitelistApiHandle.addWhitelist(playerName);
 		} else {
-			logger.info("[addWhitelist] whitelist-api 渠道跳过（url 未配置或 api-key 缺失）playerName={}", playerName);
+			logger.debug("[addWhitelist] whitelist-api 渠道跳过（url 未配置或 api-key 缺失）playerName={}", playerName);
 		}
 
 		// 渠道二：LuckPerms 渠道（启用且 handle 就绪且玩家在线时执行；否则标记为"未执行"）
@@ -218,15 +218,15 @@ public class TilitiliMinecraftAdapter {
 					lpResult = false;
 				}
 			} else {
-				logger.info("[addWhitelist] 玩家不在线，LuckPerms 渠道标记为未执行 playerName={}", playerName);
+				logger.debug("[addWhitelist] 玩家不在线，LuckPerms 渠道标记为未执行 playerName={}", playerName);
 			}
 		} else {
-			logger.info("[addWhitelist] luckperms 未启用或未初始化，渠道标记为未执行 playerName={}", playerName);
+			logger.debug("[addWhitelist] luckperms 未启用或未初始化，渠道标记为未执行 playerName={}", playerName);
 		}
 
 		// 结果聚合：默认"任一渠道成功即整体成功"；全未执行或全部失败时返回失败
 		boolean aggregated = (apiExecuted && apiResult) || (lpExecuted && lpResult);
-		logger.info("[addWhitelist] 双渠道聚合结果 aggregated={} apiExecuted={} apiResult={} lpExecuted={} lpResult={} playerName={}",
+		logger.debug("[addWhitelist] 双渠道聚合结果 aggregated={} apiExecuted={} apiResult={} lpExecuted={} lpResult={} playerName={}",
 				aggregated, apiExecuted, apiResult, lpExecuted, lpResult, playerName);
 		return aggregated;
 	}
